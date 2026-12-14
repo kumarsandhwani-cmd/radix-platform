@@ -1,0 +1,492 @@
+{
+  "schema_version": 1,
+  "source": {
+    "title": "Latin and Fundamentals of Medical Terminology for Medical Students",
+    "authors": [
+      "Dmitri K. Kondratyev",
+      "Olga E. Vylegzhanina",
+      "Juliya V. Knyazeva"
+    ],
+    "publisher": "Grodno State Medical University",
+    "year": 2005,
+    "uploaded_pdf_pages": 252,
+    "copyright_note": "Knowledge base contains original paraphrased study notes, not a reproduction of the textbook."
+  },
+  "chunks": [
+    {
+      "id": "course-map",
+      "title": "Course structure and purpose",
+      "pages": "3-4, 7-8, 177-178",
+      "keywords": [
+        "course",
+        "syllabus",
+        "curriculum",
+        "anatomical",
+        "clinical",
+        "pharmaceutical",
+        "overview",
+        "study plan"
+      ],
+      "content": "The textbook presents a two-semester Medical Latin course in three main strands: anatomical terminology, clinical terminology, and pharmaceutical terminology. The anatomical strand develops reading and pronunciation, stress, noun forms, adjective agreement, comparison, third-declension patterns, plural forms, and anatomical prefixes. The clinical strand teaches students to interpret Greek- and Latin-derived word elements. The pharmaceutical strand introduces pharmaceutical-form vocabulary, conventional Latin wording and grammatical patterns used in historical prescription-language teaching, chemical names, and salt names. The appendix includes anatomy and clinical dictionaries, pharmaceutical vocabulary, prescription abbreviations, and a sample examination. The syllabus sequence is foundational grammar first, then clinical word-building, then pharmaceutical terminology. This source is a 2005 teaching manual; its course outline is useful, but modern terminology and current professional standards should be checked separately."
+    },
+    {
+      "id": "phonetics-alphabet",
+      "title": "Latin alphabet and basic pronunciation",
+      "pages": "9-14",
+      "keywords": [
+        "alphabet",
+        "phonetics",
+        "pronunciation",
+        "vowels",
+        "consonants",
+        "diphthong",
+        "digraph",
+        "ae",
+        "oe",
+        "ch",
+        "ph",
+        "rh",
+        "th",
+        "qu",
+        "ngu",
+        "ti"
+      ],
+      "content": "The manual teaches a Roman-style pronunciation approximating classical Latin. It lists 25 letters, six vowels (a, e, i, o, u, y) and consonants. The vowel sounds are taught with short English approximations. The diphthongs au and eu are treated as vowel combinations pronounced within one syllable. The vowel pairs ae and oe usually function as digraphs with an e-like sound; a diaeresis over the e indicates that the vowels are pronounced separately. In this course's pronunciation system, c is soft (ts-like) before e, i, y, ae and oe, but hard (k-like) before a, o, u, consonants and at word end. G is hard as in 'get'; j is y-like; s may be voiced between vowels; x is usually ks and can be gz between vowels; z is generally z in Greek-origin words. The consonant digraphs are ch (kh), ph (f), rh (r), and th (t). The combinations qu, ngu, su and ti have context-dependent pronunciations described in the manual. Course pronunciation conventions can differ from reconstructed classical pronunciation and from other medical-Latin teaching traditions."
+    },
+    {
+      "id": "stress-rules",
+      "title": "Latin syllables and word stress",
+      "pages": "19-21",
+      "keywords": [
+        "stress",
+        "accent",
+        "syllable",
+        "syllables",
+        "penultimate",
+        "antepenultimate",
+        "accentuation",
+        "Greek ia",
+        "-logia"
+      ],
+      "content": "To place stress, first divide the word into syllables. In the manual, each vowel or diphthong contributes one syllable nucleus, and syllables are counted from the end. The final syllable is not stressed. In a two-syllable word, stress falls on the first syllable (the penult). In a longer word, stress falls either on the penult or antepenult. The penult is treated as heavy when it contains a diphthong, when its vowel is followed by two or more consonants (including x or z), or when it contains certain listed suffix patterns. If the penult is light under the manual's rules, stress moves to the antepenult. The textbook also notes a course convention for many Greek clinical terms ending in -ia: the i is stressed, while forms containing -logia follow the exception pattern illustrated by biologia and pharmacologia. If the word does not fit a reliable rule, consult a dictionary rather than guessing."
+    },
+    {
+      "id": "anatomical-term-structure",
+      "title": "Anatomical term structure and noun categories",
+      "pages": "26-30",
+      "keywords": [
+        "anatomical term",
+        "anatomical terminology",
+        "noun",
+        "gender",
+        "number",
+        "case",
+        "nominative",
+        "genitive",
+        "dictionary form",
+        "stem",
+        "term construction"
+      ],
+      "content": "An anatomical term names a defined body structure and may contain one noun, a noun with an adjective, two nouns, or several nouns and adjectives. The manual's examples illustrate two common relationships: an adjective agrees with its noun, while a second noun in the genitive commonly expresses an 'of' relationship. Latin nouns have grammatical gender (masculine, feminine, neuter), number (singular or plural), case, and declension. For the anatomical terminology taught in this manual, the two cases emphasized are nominative (the named structure) and genitive (possession or an 'of' relationship). A noun's dictionary entry gives the full nominative singular, the genitive singular ending or form, and gender. The stem is generally found by removing the genitive ending; this is especially important for third-declension nouns, whose nominative form may conceal the stem."
+    },
+    {
+      "id": "declensions-overview",
+      "title": "The five Latin noun declensions",
+      "pages": "30-32",
+      "keywords": [
+        "declension",
+        "declensions",
+        "first declension",
+        "second declension",
+        "third declension",
+        "fourth declension",
+        "fifth declension",
+        "genitive singular",
+        "ae",
+        "i",
+        "is",
+        "us",
+        "ei"
+      ],
+      "content": "The manual identifies a noun's declension from its genitive singular ending. First declension commonly has genitive singular -ae and is largely feminine (example: costa, costae). Second declension has genitive singular -i and includes many masculine -us/-er nouns and neuter -um/-on nouns (examples: nasus, nasī; collum, collī). Third declension has genitive singular -is and includes all three genders; the nominative ending varies, so the genitive is essential for finding the stem (examples: canalis, canalis; regio, regionis; os, ossis). Fourth declension has genitive singular -us and includes many masculine -us nouns and neuter -u nouns (examples: arcus, arcus; cornu, cornus). Fifth declension has genitive singular -ei and is mainly feminine (example: facies, faciei). These are course-level patterns, not a substitute for checking each dictionary form and exceptions."
+    },
+    {
+      "id": "adjective-groups",
+      "title": "Latin adjective groups and agreement",
+      "pages": "37-44",
+      "keywords": [
+        "adjective",
+        "adjectives",
+        "agreement",
+        "first group",
+        "second group",
+        "longus",
+        "frontālis",
+        "frontales",
+        "gender",
+        "number",
+        "case"
+      ],
+      "content": "The manual divides anatomical adjectives into two groups. First-group adjectives follow first- and second-declension patterns and commonly show three nominative forms: masculine -us, feminine -a, neuter -um (for example, longus, longa, longum). Some masculine forms end in -er and have special feminine and neuter forms, so the full dictionary form must be learned. Second-group adjectives follow third-declension patterns; a common model has masculine/feminine -is and neuter -e (for example, frontalis, frontalis, frontale). A smaller set has one nominative form for all genders, with the genitive form supplied to identify its stem. To agree an adjective with a noun, match gender, number, and case—not merely the noun's ending. In the anatomical phrase pattern taught here, the adjective normally follows the noun it modifies."
+    },
+    {
+      "id": "comparison",
+      "title": "Comparative and superlative adjectives",
+      "pages": "45-50",
+      "keywords": [
+        "comparative",
+        "superlative",
+        "degrees of comparison",
+        "major",
+        "minor",
+        "anterior",
+        "posterior",
+        "superior",
+        "inferior",
+        "-ior",
+        "-ius"
+      ],
+      "content": "Latin adjectives have positive, comparative, and superlative degrees. The comparative expresses a greater degree of a quality. In the manual's pattern, the comparative nominative uses -ior for masculine and feminine and -ius for neuter; it is declined like a third-declension adjective. Examples used in anatomical terminology include anterior/anteriorius, posterior/posterius, superior/superius, inferior/ inferius, major/majus, and minor/minus. The superlative expresses the highest degree and follows first- and second-declension adjective patterns, with gender forms. Anatomical phrase order may place a comparative adjective after other descriptors; follow the complete phrase model and agree the form with its noun. Irregular or established anatomical forms should be checked in the dictionary."
+    },
+    {
+      "id": "third-declension",
+      "title": "Third-declension nouns and stem formation",
+      "pages": "52-67",
+      "keywords": [
+        "third declension",
+        "masculine",
+        "feminine",
+        "neuter",
+        "parisyllabic",
+        "imparisyllabic",
+        "stem",
+        "genitive",
+        "corpus",
+        "caput",
+        "cavitas",
+        "radix",
+        "hepar"
+      ],
+      "content": "Third-declension nouns may be masculine, feminine, or neuter. Their nominative singular forms vary, while the genitive singular ends in -is. The stem is obtained from the genitive singular by removing -is; examples include corpus, corporis → corpor-; caput, capitis → capit-; and paries, parietis → pariet-. The manual distinguishes parisyllabic nouns (same number of syllables in nominative and genitive) from imparisyllabic nouns (one additional syllable in the genitive), a distinction used in some gender and ending patterns. It teaches separate tendencies and exceptions for masculine, feminine, and neuter nouns. Many feminine patterns include endings such as -io, -as, -is, -s and -x, with genitive forms revealing the stem. Many neuter patterns include -ar, -e, -en, -ma, -ur, -us and -ut, again with variable genitive stems. These are tendencies with exceptions: always use the dictionary form rather than assigning gender from a single ending alone."
+    },
+    {
+      "id": "plural-forms",
+      "title": "Nominative and genitive plural",
+      "pages": "68-78",
+      "keywords": [
+        "plural",
+        "nominative plural",
+        "genitive plural",
+        "plural endings",
+        "declension endings",
+        "-ae",
+        "-i",
+        "-a",
+        "-es",
+        "-arum",
+        "-orum",
+        "-um",
+        "-ium",
+        "-uum",
+        "-erum"
+      ],
+      "content": "The manual teaches plural formation by declension and gender. Common nominative plural patterns include first-declension feminine -ae, second-declension masculine -i, second-declension neuter -a, and third-declension forms that commonly use -es for masculine/feminine and -a for neuter, with specific exceptions and additional patterns in the fourth and fifth declensions. A noted third-declension neuter example is rete → retia. Genitive plural endings are taught as first -arum, second -orum, third -um or -ium depending on noun type, fourth -uum, and fifth -erum. Adjectives must also be placed in the correct case, number, and gender form. Third-declension genitive plural requires attention to stem type and the manual's parisyllabic/imparisyllabic patterns. Do not mechanically apply one ending to every noun; check the declension and exceptions."
+    },
+    {
+      "id": "anatomical-prefixes",
+      "title": "Spatial prefixes in anatomical terminology",
+      "pages": "79-83",
+      "keywords": [
+        "prefix",
+        "prefixes",
+        "ante",
+        "pre",
+        "post",
+        "retro",
+        "supra",
+        "infra",
+        "epi",
+        "sub",
+        "hypo",
+        "intra",
+        "endo",
+        "extra",
+        "inter",
+        "meso",
+        "ad",
+        "ab",
+        "para",
+        "peri",
+        "syn",
+        "con"
+      ],
+      "content": "The anatomical-prefix lesson focuses on spatial and relational meanings. Ante- and pre- indicate before or in front; post- indicates after or behind; retro- indicates backward or behind. Supra- and epi- refer to above or upon, while infra-, sub-, and hypo- indicate below or under (hypo- may also indicate deficiency). Intra- and endo- mean within; extra- means outside; inter- means between; meso- means middle. Ad- indicates toward and ab- away from. Para- can mean beside, near, or around depending on the term; peri- means surrounding; syn- and com-/con- express joining or togetherness. The source gives anatomical examples such as intercostalis, sublingualis, suprarenalis, and pericardium. Interpret prefixes in context because a prefix's meaning can vary across word families."
+    },
+    {
+      "id": "clinical-word-building",
+      "title": "How to analyse Greek and Latin clinical terms",
+      "pages": "86-90",
+      "keywords": [
+        "clinical terminology",
+        "word building",
+        "word parts",
+        "root",
+        "roots",
+        "prefix",
+        "suffix",
+        "combining vowel",
+        "combining form",
+        "pericarditis",
+        "bradycardia",
+        "leukocytopenia"
+      ],
+      "content": "The clinical terminology section explains that many medical words are built from Greek and Latin elements. A term may contain a prefix, one or more roots, a suffix, and a combining vowel. The root carries the central idea; prefixes modify it; suffixes often indicate a condition, procedure, or study; combining vowels (often -o-) make compounds easier to pronounce. The manual's example pericarditis is analysed as peri- (around), cardi (heart), and -itis (inflammation). Bradycardia combines brady- (slow), cardi (heart), and -ia (condition). The suggested reading method is to identify the suffix first, then any prefix, and then the root or roots. A combining vowel is generally used between roots or between a root and suffix when needed, but not between a prefix and its root. Word-part analysis gives a useful literal clue, not a complete clinical explanation or diagnosis."
+    },
+    {
+      "id": "clinical-elements-core",
+      "title": "Core clinical roots and suffixes",
+      "pages": "90-95, 107-116",
+      "keywords": [
+        "cardi",
+        "angi",
+        "vas",
+        "bio",
+        "cyt",
+        "cyst",
+        "cholecyst",
+        "gastr",
+        "enter",
+        "encephal",
+        "nephr",
+        "oste",
+        "arthr",
+        "neur",
+        "my",
+        "myel",
+        "dermat",
+        "ophthalm",
+        "rhin",
+        "phleb",
+        "suffix",
+        "itis",
+        "oma",
+        "osis",
+        "algia",
+        "logia",
+        "graphia",
+        "gramma",
+        "ectomia",
+        "tomia",
+        "scopia",
+        "rrhagia",
+        "rrhoea",
+        "penia",
+        "pexia",
+        "phobia",
+        "plegia"
+      ],
+      "content": "Selected root elements from the textbook: cardi- refers to the heart; angi- and vas- to vessels; bio- to life; cyt- to a cell; cyst- to a bladder or fluid-filled sac; cholecyst- to the gallbladder; gastr- to the stomach; enter- to the intestine; encephal- to the brain; nephr- to the kidney; oste- to bone; arthr- to a joint; neur- to a nerve; my-/myos- to muscle; myel- to spinal cord or bone marrow; dermat- to skin; ophthalm- to the eye; rhin- to the nose; and phleb- to a vein. Selected suffixes: -itis inflammation; -oma tumour or swelling; -osis condition or disease state; -algia pain; -logia study or branch of knowledge; -graphia recording or imaging process; -gramma record or image; -ectomia removal; -tomia incision; -scopia visual examination; -rrhagia bleeding; -rrhoea flow or discharge; -penia reduced number; -pexia fixation; -phobia fear; and -plegia paralysis. Meanings are course-level glosses and can be refined by context. Example: nephritis = nephr- (kidney) + -itis (inflammation)."
+    },
+    {
+      "id": "clinical-roots-extended",
+      "title": "Additional clinical roots and modifiers",
+      "pages": "94-116",
+      "keywords": [
+        "aden",
+        "arthr",
+        "cephal",
+        "chondr",
+        "cyan",
+        "dacryocyst",
+        "erythr",
+        "leuc",
+        "leuk",
+        "orth",
+        "py",
+        "tox",
+        "aesthesi",
+        "brady",
+        "gynaec",
+        "hist",
+        "hydr",
+        "lip",
+        "lith",
+        "melan",
+        "onc",
+        "pyr",
+        "tachy",
+        "pan",
+        "mono",
+        "di",
+        "bi"
+      ],
+      "content": "Further elements listed in the clinical lessons include aden- (gland), arthr- (joint), cephal- (head), chondr- (cartilage), cyan- (blue), dacryocyst- (tear sac), erythr- (red), leuc-/leuk- (white), orth- (straight or corrective), py- (pus), tox-/toxic- (poison), aesthesi- (sensation), brady- (slow), gynaec- (woman/female), hist- (tissue), hydr- (water), lip- (fat), lith- (stone/calculus), melan- (black), onc- (tumour), pyr- (fever or heat), tachy- (fast), and pan- (all/total). The numerical prefixes bi-/di- indicate two, while mono- indicates one. Example analyses: tachycardia combines fast + heart + condition; hydrophobia combines water + fear; and lipoma combines fat + tumour. These examples are word-building illustrations only; they do not determine a person's clinical condition."
+    },
+    {
+      "id": "clinical-cautions",
+      "title": "Limits of clinical word-part interpretation",
+      "pages": "86-90, 117",
+      "keywords": [
+        "diagnosis",
+        "clinical meaning",
+        "word analysis",
+        "limitations",
+        "disease",
+        "symptom",
+        "medical meaning",
+        "clinical caution"
+      ],
+      "content": "The textbook teaches morphology as a way to understand terminology, not as a substitute for clinical reasoning. A term's roots and affixes can suggest a literal construction, but they do not establish cause, severity, diagnostic criteria, prognosis, or treatment. Some terms have historical or conventional meanings that cannot be derived perfectly from their components. When a word-part gloss conflicts with an established clinical definition, verify the term in a current medical dictionary or authoritative clinical source. Radix AI should explain the linguistic construction and clearly separate it from clinical interpretation."
+    },
+    {
+      "id": "pharma-forms",
+      "title": "Pharmaceutical terminology and dosage-form vocabulary",
+      "pages": "119-126",
+      "keywords": [
+        "pharmaceutical terminology",
+        "pharmaceutical form",
+        "dosage form",
+        "liquid",
+        "semisolid",
+        "solid",
+        "solution",
+        "ointment",
+        "tablet",
+        "powder",
+        "capsule",
+        "suspension",
+        "emulsion",
+        "tincture",
+        "extract",
+        "suppository"
+      ],
+      "content": "The pharmaceutical terminology section introduces the vocabulary used to name pharmaceutical preparations and their forms. It groups forms broadly as liquids (for example, solution, infusion, decoction, tincture, extract, mucilage, emulsion, suspension, mixture, liniment, drops, syrup and oil), semisolids (ointment, paste, suppository and plaster), and solids (tablet, dragée, powder, granule, pill and related forms). The manual distinguishes a medicinal substance from a finished preparation and describes standardised preparations and individually prepared preparations as categories in its historical teaching context. It also notes that a pharmaceutical-form noun may lead a multiword Latin name. These are language-learning categories from a 2005 textbook, not instructions for choosing, preparing, or using medicines."
+    },
+    {
+      "id": "pharma-name-grammar",
+      "title": "Grammar patterns in pharmaceutical names",
+      "pages": "123-126",
+      "keywords": [
+        "pharmaceutical name",
+        "drug name grammar",
+        "genitive",
+        "nominative",
+        "recipe",
+        "capital letter",
+        "multiword",
+        "Latin pharmaceutical term"
+      ],
+      "content": "For language analysis, the manual describes a multiword pharmaceutical name as commonly placing the pharmaceutical form first, followed by the substance name in a genitive construction. It distinguishes Latinised nonproprietary substance names from trade names and explains that the grammar and capitalization depend on the naming pattern. The textbook gives examples of a form noun followed by a substance name in the genitive. These conventions are historical course material and must not be treated as a current legal prescription standard. Radix AI may explain the grammatical relationship in a supplied phrase but should not generate a real medication order, dose, route, or patient instruction."
+    },
+    {
+      "id": "prescription-phrases",
+      "title": "Traditional prescription-language verbs",
+      "pages": "127-133",
+      "keywords": [
+        "prescription phrases",
+        "imperative",
+        "conjunctive",
+        "recipe",
+        "recĭpe",
+        "da",
+        "signa",
+        "misce",
+        "adde",
+        "detur",
+        "signetur",
+        "misceatur",
+        "sterilisetur"
+      ],
+      "content": "The manual introduces a small set of traditional Latin verb forms that appear in historical prescription-language exercises. It contrasts imperative forms (direct commands) with conjunctive forms that can be translated as 'let it be ...'. Examples discussed include recipe (take/receive), da (give), signa (label/write on a label), misce (mix), adde (add), and corresponding passive-style forms such as detur, signetur, and misceatur. The lesson treats these as language conventions for interpreting historical prescription texts. Radix AI should teach their grammatical form and translation only; it must not turn them into a real-world prescription or provide medicine-use directions."
+    },
+    {
+      "id": "prescription-language-structure",
+      "title": "Prescription text as a language exercise",
+      "pages": "134-156",
+      "keywords": [
+        "prescription structure",
+        "liquid forms",
+        "semisolid forms",
+        "solid forms",
+        "accusative",
+        "genitive",
+        "cum",
+        "tablet",
+        "suppository",
+        "ophthalmic film",
+        "historical"
+      ],
+      "content": "The textbook's pharmaceutical lessons examine how Latin grammatical case changes with the type of pharmaceutical-form phrase in historical prescription exercises. It discusses liquid and semisolid names, then separate patterns for tablets, suppositories, ophthalmic films, powders and other solid forms. It also introduces the preposition cum and conventional formulae used in the textbook's examples. Because the source is a 2005 teaching manual, these examples are best used to understand grammar and historical terminology, not as current prescribing guidance. The AI should avoid composing actionable prescriptions, doses, quantities, administration routes, or patient labels."
+    },
+    {
+      "id": "chemical-names",
+      "title": "Latin names for elements, acids and oxides",
+      "pages": "157-166",
+      "keywords": [
+        "chemical element",
+        "elements",
+        "acid",
+        "acĭdum",
+        "oxide",
+        "peroxide",
+        "hydroxide",
+        "chemical Latin",
+        "sulfur",
+        "phosphorus"
+      ],
+      "content": "The textbook teaches that many Latinised chemical-element names are neuter second-declension nouns, while it lists exceptions such as sulfur (third declension, neuter) and phosphorus (second declension, masculine). Acid names are built from the noun acidum plus an agreeing adjective derived from the element name; the manual contrasts adjective patterns ending in -icum and -osum. It also describes oxide, peroxide and hydroxide names as a genitive element name followed by the corresponding noun in nominative. Examples in the source include zinc oxide and hydrogen peroxide. These are nomenclature and grammar lessons; current chemical naming should be checked against modern standards."
+    },
+    {
+      "id": "salt-names",
+      "title": "Latin names of salts",
+      "pages": "167-174",
+      "keywords": [
+        "salt",
+        "salts",
+        "cation",
+        "anion",
+        "nitrate",
+        "nitrite",
+        "chloride",
+        "genitive",
+        "nominative",
+        "Latin salt names"
+      ],
+      "content": "The manual presents a two-part Latin pattern for salt names: the cation name appears first in the genitive, followed by the anion name in the nominative. It gives examples such as a metal nitrate or nitrite and an organic cation hydrochloride. It describes common anion noun patterns, including forms in -as and -is (third declension) and -idum (second declension neuter). The lesson also discusses certain compound names involving sodium and potassium. Use these as language-pattern examples; modern chemical nomenclature and pharmaceutical naming may differ."
+    },
+    {
+      "id": "appendix-dictionaries",
+      "title": "Appendix dictionaries and vocabulary scope",
+      "pages": "179-241",
+      "keywords": [
+        "dictionary",
+        "vocabulary",
+        "anatomy dictionary",
+        "English Latin",
+        "Latin English",
+        "clinical dictionary",
+        "pharmaceutical dictionary",
+        "lexicon",
+        "glossary"
+      ],
+      "content": "The appendix contains a Latin-English anatomy dictionary, an English-Latin anatomy dictionary, a Greek/Latin-English clinical dictionary, and Latin-English and English-Latin pharmaceutical dictionaries. The anatomy dictionary includes headwords for body regions, bones, joints, vessels, nerves, muscles and organs, with dictionary forms and gender information. The clinical dictionary is arranged alphabetically and explains common Greek- and Latin-derived medical terms. The pharmaceutical dictionaries list historical Latinised forms for dosage-form words, substances, plants and descriptive adjectives. Radix's AI knowledge base contains selected, paraphrased concepts and examples from the main lessons rather than a full transcription of these dictionaries. For an exact inflection or a less common entry, consult the original book and current terminology references."
+    },
+    {
+      "id": "source-caveat",
+      "title": "Source edition and verification caveat",
+      "pages": "1-2, 3-4",
+      "keywords": [
+        "source",
+        "edition",
+        "copyright",
+        "2005",
+        "Kondratyev",
+        "Vylegzhanina",
+        "Knyazeva",
+        "reference",
+        "verification"
+      ],
+      "content": "Primary course source: Dmitri K. Kondratyev, Olga E. Vylegzhanina and Juliya V. Knyazeva, Latin and Fundamentals of Medical Terminology for Medical Students, Grodno State Medical University, 2005, 250 pages (the uploaded PDF file contains 252 PDF pages including front matter). The book states that it is intended for foreign medical students studying the course in English. It is a copyrighted teaching manual. Radix uses short, independently written study notes and source page references, not a full copy of the book or its exercise sets. Since the source dates from 2005, pharmaceutical examples, prescription abbreviations and some terminology may be outdated. Current anatomical terms should be checked against FIPAT Terminologia Anatomica and current clinical/chemical references."
+    }
+  ]
+}

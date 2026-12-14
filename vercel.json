@@ -1,0 +1,8 @@
+{
+  "version": 2,
+  "functions": {
+    "api/radix-ai.js": {
+      "maxDuration": 60
+    }
+  }
+}

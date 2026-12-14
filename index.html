@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10213f">
+<meta name="description" content="Radix — an accessible Medical Latin and terminology learning platform created by Praveen Sandhwani.">
+<title>Radix | Medical Latin Academy</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+// Radix AI uses a same-origin server endpoint. Never put an API key in this file.
+const radixAIHistory=[];
+function openRadixAI(){ $("aiOverlay").classList.add("open");document.body.style.overflow="hidden";setTimeout(()=>$("aiInput").focus(),80); }
+function closeRadixAI(){ $("aiOverlay").classList.remove("open");document.body.style.overflow=""; }
+function useAISuggestion(text){ $("aiInput").value=text;$("aiInput").focus(); }
+function appendAIMessage(role,text){
+ const node=document.createElement("div");node.className="ai-msg "+role;node.textContent=text;
+ $("aiMessages").appendChild(node);$("aiMessages").scrollTop=$("aiMessages").scrollHeight;
+}
+async function sendRadixAI(event){
+ event.preventDefault();
+ const input=$("aiInput"),send=$("aiSend"),question=input.value.trim();
+ if(!question)return;
+ appendAIMessage("user",question);input.value="";send.disabled=true;$("aiTyping").classList.add("show");
+ try{
+  const response=await fetch("/api/radix-ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:question,history:radixAIHistory.slice(-8)})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"Radix AI could not respond. Please try again.");
+  const answer=String(data.answer||"I could not create an answer. Please try again.");
+  radixAIHistory.push({role:"user",content:question},{role:"assistant",content:answer});
+  appendAIMessage("bot",answer);
+ }catch(error){
+  const message=(error&&error.message)||"Connection problem. Please try again.";
+  const friendly=/failed to fetch|networkerror|load failed/i.test(message)
+   ? "Cannot reach the Radix AI API. Open the deployed Vercel website (not the downloaded HTML or GitHub Pages), then check that /api/radix-ai is deployed. If it still fails, check the Vercel deployment logs."
+   : message;
+  appendAIMessage("error",friendly);
+ }
+ finally{$("aiTyping").classList.remove("show");send.disabled=false;input.focus();}
+}
+$("aiForm").addEventListener("submit",sendRadixAI);
+$("aiInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("aiForm").requestSubmit();}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("aiOverlay").classList.contains("open"))closeRadixAI();});
+
+</script>
+<style>
+:root{--navy:#10213f;--navy2:#1b345d;--ink:#1b2940;--muted:#65748b;--bg:#f4f7fb;--surface:#fff;--line:#e2e8f1;--blue:#3c65c8;--teal:#159e9a;--violet:#8061c8;--coral:#d86d80;--gold:#bd842c;--green:#25845f;--shadow:0 12px 34px #1a315014;--focus:#f2b84b}
+[data-theme="dark"]{--ink:#e8eef8;--muted:#a9b7cc;--bg:#0c1628;--surface:#14233b;--line:#2a3a54;--navy:#091426;--navy2:#152b4d;--shadow:0 12px 34px #0005}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+a{color:var(--blue)}
+.skip{position:absolute;left:-9999px;top:8px;background:#fff;color:#10213f;padding:10px 14px;z-index:50}.skip:focus{left:8px}
+.shell{min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:252px;background:var(--navy);color:#fff;padding:20px 14px;display:flex;flex-direction:column;gap:10px;z-index:30;overflow-y:auto;overscroll-behavior:contain}
+.brand{display:flex;align-items:center;gap:12px;padding:0 10px 15px;border-bottom:1px solid #ffffff20}.nav-close{display:none;margin-left:auto;background:transparent;border:0;color:#dce7f6;font-size:28px;line-height:1}.logo{width:43px;height:43px;border-radius:14px;background:linear-gradient(135deg,#36b9bd,#6681e4);display:grid;place-items:center;font-weight:900;font-size:24px;color:#fff}.brand b{font-size:22px;letter-spacing:1px}.brand small{display:block;color:#aabbd4;font-size:10px;letter-spacing:2px}
+.nav-section{display:grid;gap:3px}.nav-label{font-size:10px;letter-spacing:1.7px;color:#8fa4c3;font-weight:850;padding:8px 12px 5px}
+.nav{display:grid;grid-template-columns:1fr;gap:4px}.nav button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:transparent;color:#c8d4e6;padding:10px 12px;border-radius:11px;border:0;font-weight:650;font-size:13px;min-height:42px}.nav button:hover,.nav button.active{background:#ffffff18;color:#fff}.nav .ico{width:21px;text-align:center;font-size:17px}
+.side-bottom{margin-top:auto;padding:14px 12px;border-top:1px solid #ffffff24;color:#a9b9d1;font-size:11px}
+.main{margin-left:252px;min-height:100vh}.nav-scrim{display:none}.top-left{display:flex;align-items:center;gap:12px}.menu-toggle{display:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:7px 10px;font-size:18px}
+.topbar{height:72px;position:sticky;top:0;z-index:8;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px}
+.crumb{font-weight:800;font-size:16px}.top-actions{display:flex;align-items:center;gap:9px}
+.topbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 11px;font-weight:700;font-size:12px}
+.status{font-size:11px;color:var(--muted);padding:6px 10px;border-radius:20px;background:var(--bg)}
+.content{max-width:1480px;margin:auto;padding:28px 30px 58px}
+.view{display:none}.view.active{display:block}
+.hero{position:relative;overflow:hidden;background:linear-gradient(118deg,#142849 0%,#254d7b 62%,#277f83 100%);color:#fff;border-radius:23px;padding:31px 34px;box-shadow:var(--shadow)}
+.hero:after{content:"✣";position:absolute;right:7%;top:-80px;font-size:300px;color:#ffffff0c;pointer-events:none}
+.eyebrow{font-size:10px;letter-spacing:2px;font-weight:850;color:#a9d8e6}.hero h1{font-size:clamp(28px,3vw,42px);line-height:1.12;margin:9px 0 10px;max-width:720px}.hero p{color:#d7e5f4;max-width:760px;margin:0 0 18px}.hero-meta{font-size:11px;color:#d0deed;margin-top:17px;max-width:880px}
+.actions{display:flex;flex-wrap:wrap;gap:9px}.btn{border:0;border-radius:10px;padding:10px 15px;background:var(--blue);color:#fff;font-weight:800}.btn:hover{filter:brightness(1.07)}.btn.light{background:#fff;color:#1b3c70}.btn.soft{background:#edf2fb;color:#314b79}.btn.outline{background:transparent;border:1px solid var(--line);color:var(--ink)}.btn.small{padding:7px 10px;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-top:16px}.stat,.panel,.module,.term-card,.diagram-card,.lesson-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.stat{padding:15px}.stat span{font-size:11px;color:var(--muted)}.stat strong{display:block;font-size:25px;margin:3px 0}.stat em{font-size:10px;color:var(--green);font-style:normal}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:27px 0 13px}.section-head h2{margin:0;font-size:20px;line-height:1.25}.section-head p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.module{padding:17px;transition:transform .16s}.module:hover{transform:translateY(-2px)}.module .symbol{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:21px;margin-bottom:11px}.module h3{font-size:15px;margin:0 0 4px}.module p{font-size:12px;color:var(--muted);margin:0 0 13px}.module-foot{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px}
+.panel{padding:19px}.two{display:grid;grid-template-columns:1.25fr .75fr;gap:14px}
+.progress-row{margin:13px 0}.progress-top{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px}.bar{height:8px;border-radius:20px;background:var(--bg);overflow:hidden}.bar span{height:100%;display:block;border-radius:20px;background:linear-gradient(90deg,#4e7ee0,#25b9ad)}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.field{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:10px 12px;min-width:170px}.field.grow{flex:1;min-width:220px}.term-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.term-card{padding:14px;box-shadow:none}.term-card h3{margin:8px 0 1px;color:var(--blue);font-size:18px}.term-card p{margin:2px 0;color:var(--muted);font-size:12px}.term-card .definition{font-size:14px;color:var(--ink)}.tag{display:inline-flex;align-items:center;background:#edf2ff;color:#405b9b;padding:3px 8px;border-radius:20px;font-size:9px;letter-spacing:.7px;font-weight:850}.favorite{border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--muted);padding:5px 8px;font-size:12px}.favorite.on{color:#bd842c;background:#fff7e8;border-color:#eed7a8}
+.notice{padding:12px 14px;background:#fff7e8;color:#74521d;border:1px solid #f1dfbb;border-radius:12px;font-size:11px;margin-top:14px}.notice.blue{background:#edf5ff;border-color:#d5e5fb;color:#2d527e}
+.lesson-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.lesson-card{padding:17px}.lesson-card h3{margin:0 0 6px;font-size:16px}.lesson-card p,.lesson-card li{font-size:12px;color:var(--muted)}.lesson-card ul{padding-left:18px}.lesson-card .lesson-label{font-size:10px;font-weight:850;letter-spacing:1px;color:var(--teal)}
+.diagram-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.diagram-card{padding:15px}.diagram-card h3{font-size:15px;margin:0 0 2px}.diagram-card p{font-size:11px;color:var(--muted);margin:0 0 10px}.svgwrap{background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden}.svgwrap svg{width:100%;height:auto;display:block}.svg-label{font:700 12px system-ui;fill:#263955}.svg-small{font:600 10px system-ui;fill:#536782}
+.flash-wrap{max-width:690px;margin:16px auto}.flash-card{min-height:250px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(140deg,var(--surface),color-mix(in srgb,var(--surface) 75%,#dce8ff));box-shadow:var(--shadow);display:grid;place-items:center;text-align:center;padding:28px;cursor:pointer}.flash-latin{font-size:clamp(27px,4vw,38px);font-weight:900;color:var(--blue)}.flash-meaning{font-size:18px;margin-top:9px}.flash-controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:13px}
+.quiz-box{max-width:760px}.quiz-question{font-size:19px;font-weight:800;margin:13px 0}.option{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:11px 13px;margin:8px 0}.option:hover{border-color:#8ba4e5}.option.correct{border-color:#4aa47c;background:#eaf7f0;color:#155b3e}.option.wrong{border-color:#d67b85;background:#fff0f1;color:#873a44}
+.builder{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.part{padding:12px 14px;border-radius:11px;font-weight:850;border:1px solid var(--line)}.part.prefix{background:#e9efff;color:#3556a4}.part.root{background:#e5f6f2;color:#14786f}.part.suffix{background:#fff0e8;color:#9a5b22}
+.note{width:100%;min-height:150px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:11px;padding:12px}.muted{color:var(--muted)}.source-list{display:grid;gap:10px}.source{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.source h3{font-size:14px;margin:0 0 4px}.source p{font-size:11px;color:var(--muted);margin:3px 0}.source a{font-size:11px}.credits{margin-top:22px;padding:22px;text-align:center;border:1px solid var(--line);border-radius:16px;background:linear-gradient(135deg,#edf3ff,#eaf8f6)}.credits h2{color:#233f70;margin:4px}.credits p{margin:4px;color:#50627c;font-size:12px}.footer{text-align:center;color:var(--muted);font-size:10px;margin-top:22px}
+.toast{position:fixed;right:18px;bottom:18px;z-index:40;background:#122849;color:white;padding:11px 15px;border-radius:10px;box-shadow:var(--shadow);font-size:12px}
+.hidden{display:none!important}
+@media(max-width:1000px){.sidebar{width:220px}.main{margin-left:220px}.stats{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.sidebar{inset:0 auto 0 0;width:min(86vw,340px);height:100dvh;padding:18px 14px;transform:translateX(-105%);transition:transform .24s ease;box-shadow:18px 0 45px #0003}.sidebar.open{transform:translateX(0)}.nav-scrim.show{display:block;position:fixed;inset:0;background:#08132680;z-index:25;backdrop-filter:blur(2px)}.nav-close{display:block}.brand{padding-bottom:15px}.nav-section{padding:3px 0}.nav-label{font-size:11px;padding:8px 10px 6px}.nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.nav button{min-height:64px;display:flex;flex-direction:column;justify-content:center;gap:4px;text-align:center;padding:8px 5px;background:#ffffff0b;border:1px solid #ffffff10;border-radius:12px;font-size:11px}.nav button.active{background:#ffffff20;border-color:#ffffff30}.nav .ico{width:auto;font-size:19px}.side-bottom{margin-top:auto}.main{margin:0 0 0}.menu-toggle{display:inline-flex;align-items:center;justify-content:center}.topbar{height:60px;padding:0 13px}.crumb{font-size:14px}.content{padding:17px 13px 35px}.hero{padding:23px 19px}.hero-meta{font-size:10px}.stats{gap:8px}.stat{padding:11px}.stat strong{font-size:21px}.grid3,.two,.term-grid,.lesson-grid,.diagram-grid{grid-template-columns:1fr}.section-head{margin-top:22px}.status{display:none}.top-actions{gap:5px}.topbtn{padding:7px 8px}}
+@media(min-width:701px){.sidebar{transform:none!important}}
+
+/* Radix V5 refinement */
+:root{--radius-card:18px}
+.stats{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
+.global-search-wrap{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--bg);border-radius:11px;padding:0 10px;color:var(--muted);min-width:220px}
+.global-search{width:100%;min-width:0;border:0;outline:0!important;background:transparent;color:var(--ink);padding:9px 0;font-size:12px}
+.global-search::placeholder{color:var(--muted)}
+.global-search-wrap:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 16%,transparent)}
+.module,.stat,.panel,.lesson-card,.diagram-card{border-radius:var(--radius-card)}
+.module{display:flex;flex-direction:column;min-height:190px}
+.module-foot{margin-top:auto}
+.course-bar{height:11px;margin:12px 0 18px}
+.course-progress-list{display:grid;gap:12px}
+.course-progress-item .progress-top{font-size:11px;gap:10px}
+.course-progress-item .bar{height:6px}
+.course-progress-item .bar span{background:linear-gradient(90deg,#547de0,#25b9ad)}
+.continue-panel{display:flex;flex-direction:column;align-items:flex-start}
+.continue-panel h3{font-size:21px;margin:14px 0 5px}
+.continue-panel p{font-size:12px}
+.today-activity{margin-top:auto;padding-top:20px;width:100%;display:grid;grid-template-columns:1fr auto;gap:2px 12px;border-top:1px solid var(--line)}
+.today-activity span{font-size:12px;color:var(--muted)}
+.today-activity strong{font-size:25px;color:var(--blue);grid-row:span 2}
+.today-activity small{font-size:10px;color:var(--muted)}
+.stat strong{font-variant-numeric:tabular-nums}
+.nav button{transition:background .16s ease,transform .16s ease}
+.nav button:active,.btn:active{transform:scale(.98)}
+button:disabled{opacity:.48;cursor:not-allowed}
+@media(max-width:700px){
+ .global-search-wrap{min-width:0;width:38px;height:38px;justify-content:center;padding:0;cursor:pointer}
+ .global-search-wrap>span{font-size:20px}
+ .global-search{width:0;padding:0;opacity:0}
+ .global-search-wrap:focus-within{position:absolute;left:58px;right:110px;width:auto;z-index:12;padding:0 10px;background:var(--surface)}
+ .global-search-wrap:focus-within .global-search{width:100%;opacity:1;padding:9px 0}
+ .top-actions{position:relative}
+ .top-actions .status{display:none}
+ .course-progress-list{gap:10px}
+ .continue-panel{min-height:230px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* Radix AI tutor */
+.ai-fab{position:fixed;right:22px;bottom:22px;z-index:45;border:0;border-radius:999px;padding:13px 18px;background:linear-gradient(135deg,#496fd0,#7959bd);color:#fff;font-weight:800;box-shadow:0 12px 32px #263b7a45;cursor:pointer}
+.ai-fab span{font-size:17px;margin-right:7px}
+.ai-overlay{position:fixed;inset:0;background:#08132680;z-index:60;display:none;align-items:flex-end;justify-content:flex-end;padding:20px}
+.ai-overlay.open{display:flex}
+.ai-panel{width:min(470px,100%);height:min(690px,calc(100dvh - 40px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 80px #0004;display:flex;flex-direction:column;overflow:hidden}
+.ai-head{display:flex;align-items:center;gap:11px;padding:15px 17px;background:linear-gradient(120deg,#14294b,#334f86);color:#fff}
+.ai-mark{width:39px;height:39px;border-radius:13px;background:#ffffff20;display:grid;place-items:center;font-size:22px}
+.ai-head-copy{flex:1}.ai-head-copy b{display:block;font-size:14px}.ai-head-copy small{color:#d1dcf1;font-size:10px}
+.ai-close{border:0;background:#ffffff18;color:#fff;border-radius:10px;width:34px;height:34px;font-size:21px;cursor:pointer}
+.ai-context{padding:9px 15px;border-bottom:1px solid var(--line);font-size:10px;color:var(--muted);background:var(--bg)}
+.ai-messages{flex:1;overflow:auto;padding:15px;display:flex;flex-direction:column;gap:11px;scroll-behavior:smooth}
+.ai-msg{max-width:91%;padding:11px 13px;border-radius:15px;font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.ai-msg.bot{align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-top-left-radius:5px}
+.ai-msg.user{align-self:flex-end;background:#e8efff;color:#1a315c;border-top-right-radius:5px}
+[data-theme="dark"] .ai-msg.user{background:#29436d;color:#f2f6ff}
+.ai-msg.error{border-color:#e5a4a4;background:#fff4f4;color:#8e2929}
+.ai-typing{font-size:11px;color:var(--muted);padding:0 15px 8px;display:none}
+.ai-typing.show{display:block}
+.ai-suggestions{display:flex;gap:7px;padding:0 13px 10px;overflow-x:auto}
+.ai-suggestions button{white-space:nowrap;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 10px;font-size:10px;cursor:pointer}
+.ai-form{padding:12px;border-top:1px solid var(--line);display:flex;gap:8px;background:var(--surface)}
+.ai-input{flex:1;min-width:0;resize:none;max-height:110px;border:1px solid var(--line);border-radius:13px;padding:11px;background:var(--bg);color:var(--ink);font:inherit;font-size:12px;outline:none}
+.ai-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #3c65c822}
+.ai-send{border:0;border-radius:12px;background:var(--blue);color:#fff;font-weight:800;padding:0 15px;cursor:pointer}
+.ai-footnote{padding:0 14px 10px;color:var(--muted);font-size:9px;line-height:1.4;background:var(--surface)}
+@media(max-width:600px){.ai-overlay{padding:0;align-items:stretch}.ai-panel{width:100%;height:100dvh;max-height:100dvh;border-radius:0}.ai-fab{right:14px;bottom:16px;padding:12px 15px}}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#mainContent">Skip to main content</a>
+<div class="shell">
+<div class="nav-scrim" id="navScrim" onclick="closeNav()"></div>
+<aside class="sidebar" id="sidebar" aria-label="Main navigation">
+ <div class="brand"><div class="logo" aria-hidden="true">R</div><div><b>RADIX</b><small>MEDICAL LATIN ACADEMY</small></div><button class="nav-close" onclick="closeNav()" aria-label="Close navigation">×</button></div>
+ <div class="nav-section"><div class="nav-label">LEARN</div><nav class="nav">
+  <button class="active" data-view="home" aria-current="page"><span class="ico" aria-hidden="true">⌂</span>Dashboard</button>
+  <button data-view="lessons"><span class="ico" aria-hidden="true">▤</span>Lessons</button>
+  <button data-view="library"><span class="ico" aria-hidden="true">⌕</span>Terminology</button>
+ </nav></div>
+ <div class="nav-section"><div class="nav-label">EXPLORE</div><nav class="nav">
+  <button data-view="atlas"><span class="ico" aria-hidden="true">✣</span>Visual atlas</button>
+  <button data-view="builder"><span class="ico" aria-hidden="true">⌘</span>Word builder</button>
+  <button data-view="sources"><span class="ico" aria-hidden="true">◎</span>Sources</button>
+  <button type="button" onclick="openRadixAI()"><span class="ico" aria-hidden="true">✧</span>Radix AI tutor</button>
+ </nav></div>
+ <div class="nav-section"><div class="nav-label">PRACTICE</div><nav class="nav">
+  <button data-view="cards"><span class="ico" aria-hidden="true">▣</span>Flashcards</button>
+  <button data-view="quiz"><span class="ico" aria-hidden="true">✓</span>Quiz centre</button>
+  <button data-view="tools"><span class="ico" aria-hidden="true">✦</span>Study desk</button>
+ </nav></div>
+ <div class="side-bottom">Samarkand State Medical University<br>Created by Praveen Sandhwani</div>
+</aside>
+<main class="main" id="mainContent">
+<header class="topbar"><div class="top-left"><button class="menu-toggle" id="menuToggle" onclick="toggleNav()" aria-label="Open navigation" aria-expanded="false">☰</button><div class="crumb" id="crumb">Learning dashboard</div></div><div class="top-actions"><label class="global-search-wrap" aria-label="Search Radix"><span aria-hidden="true">⌕</span><input id="globalSearch" class="global-search" type="search" placeholder="Search terms, lessons…" autocomplete="off" aria-label="Search all Radix content"></label><span class="status" id="savedStatus">Saved on this device</span><button class="topbtn" id="fontBtn" aria-label="Increase text size">A+</button><button class="topbtn" id="themeBtn" aria-label="Toggle dark mode">◐</button><button class="topbtn" onclick="window.print()">Print</button></div></header>
+<div class="content">
+<section class="view active" id="home">
+ <div class="hero">
+  <div class="eyebrow">MEDICAL LATIN · ANATOMY · CLINICAL LANGUAGE</div>
+  <h1>Learn the language behind medicine.</h1>
+  <p>Explore anatomical nomenclature, Latin grammar, medical word elements and pharmaceutical expressions through structured lessons, searchable terminology, visual explanations and practice.</p>
+  <div class="actions"><button class="btn light" onclick="showView('lessons')">Start learning →</button><button class="btn" onclick="showView('atlas')">Open visual atlas</button><button class="btn" onclick="openRadixAI()">Ask Radix AI ✧</button></div>
+  <div class="hero-meta"><b>Created and developed by Praveen Sandhwani</b> · Samarkand State Medical University<br>Scientific supervisor: PhD, docent, Head of the Department of Latin and Medical Terminology, Yorova Sayora Karimovna</div>
+ </div>
+ <div class="stats">
+  <div class="stat"><span>Terminology entries</span><strong id="termCount">—</strong><em>Latin + English study glossary</em></div>
+  <div class="stat"><span>Learning units</span><strong>8</strong><em>Grammar to clinical word parts</em></div>
+  <div class="stat"><span>Lessons completed</span><strong id="completedCount">0/8</strong><em>Your learning progress</em></div>
+  <div class="stat"><span>Saved terms</span><strong id="savedCount">0</strong><em>Your revision list</em></div>
+  <div class="stat"><span>Quiz best score</span><strong id="bestScore">—</strong><em id="attemptLabel">Complete a quiz to begin</em></div>
+ </div>
+ <div class="section-head"><div><h2>Explore the academy</h2><p>Choose a learning area to continue.</p></div></div>
+ <div class="grid3" id="moduleGrid"></div>
+ <div class="section-head"><div><h2>Your learning progress</h2><p>Progress updates when you mark lessons as studied.</p></div></div>
+ <div class="two">
+  <div class="panel"><div class="progress-top"><b>Course completion</b><strong id="courseProgressLabel">0%</strong></div><div class="bar course-bar"><span id="courseProgressBar" style="width:0%"></span></div><div id="courseProgressList" class="course-progress-list"></div></div>
+  <div class="panel continue-panel"><span class="tag">PICK UP WHERE YOU LEFT OFF</span><h3 id="continueTitle">Start with the foundations</h3><p id="continueDescription" class="muted">Begin with pronunciation, then move through grammar and medical terminology.</p><button class="btn" id="continueButton" onclick="continueLearning()">Continue learning →</button><div class="today-activity"><span>Study actions today</span><strong id="todayActions">0</strong><small>Lesson opens, flashcard reviews and quiz answers on this device.</small></div></div>
+ </div>
+ <div class="credits"><div class="eyebrow" style="color:#5270a9">PROJECT CREDITS</div><h2>Radix — Medical Latin Learning Platform</h2><p><b>Created and developed by Praveen Sandhwani</b></p><p>Samarkand State Medical University</p><p>Scientific supervisor: PhD, docent, Head of the Department of Latin and Medical Terminology, Yorova Sayora Karimovna</p></div>
+</section>
+
+<section class="view" id="lessons">
+ <div class="section-head"><div><h2>Structured lessons</h2><p>Concise explanations based on the organisation of your uploaded Latin study guides, rewritten as original study notes.</p></div></div>
+ <div class="lesson-grid">
+  <article class="lesson-card"><div class="lesson-label">UNIT 01 · FOUNDATIONS</div><h3>Alphabet, pronunciation and stress</h3><p>Learn the Latin letters, common letter combinations and the pronunciation conventions used in medical Latin courses.</p><ul><li>Vowels and diphthongs</li><li>Consonant combinations such as ch, ph and th</li><li>Word stress and syllable length</li></ul><div class="actions"><button class="btn small" onclick="openLesson(0)">Open lesson →</button><button class="btn outline small" onclick="markLesson('pronunciation')">Mark studied</button></div></article>
+  <article class="lesson-card"><div class="lesson-label">UNIT 02 · GRAMMAR</div><h3>Nouns, gender and declensions</h3><p>Latin nouns are studied through number, grammatical gender, case and declension. The genitive singular ending is a key clue for identifying a declension.</p><ul><li>Five declensions: I–V</li><li>Masculine, feminine and neuter</li><li>Nominative and genitive forms in anatomical terms</li></ul><div class="actions"><button class="btn small" onclick="openLesson(1)">Open lesson →</button><button class="btn outline small" onclick="markLesson('nouns')">Mark studied</button></div></article>
+  <article class="lesson-card"><div class="lesson-label">UNIT 03 · GRAMMAR</div><h3>Adjectives and agreement</h3><p>Adjectives describing anatomical nouns agree with the noun in gender, number and case. Their dictionary forms help identify the adjective group.</p><ul><li>Group I: commonly -us, -a, -um</li><li>Group II: commonly -is, -e</li><li>Agreement in nominative and genitive phrases</li></ul><div class="actions"><button class="btn small" onclick="openLesson(2)">Open lesson →</button><button class="btn outline small" onclick="markLesson('adjectives')">Mark studied</button></div></article>
+  <article class="lesson-card"><div class="lesson-label">UNIT 04 · TERM BUILDING</div><h3>Anatomical term structure</h3><p>Anatomical names may contain a head noun and one or more attributes. A genitive noun often expresses an “of” relationship.</p><ul><li>Agreed attribute: adjective agrees with noun</li><li>Non-agreed attribute: genitive noun</li><li>Singular and plural term forms</li></ul><div class="actions"><button class="btn small" onclick="openLesson(3)">Open lesson →</button><button class="btn outline small" onclick="markLesson('terms')">Mark studied</button></div></article>
+  <article class="lesson-card"><div class="lesson-label">UNIT 05 · CLINICAL LANGUAGE</div><h3>Roots, prefixes and suffixes</h3><p>Many clinical terms contain Greek or Latin elements. Breaking a term into parts can suggest its linguistic meaning, but it does not provide a clinical diagnosis.</p><ul><li>arthr-: joint; hepat-: liver; nephr-: kidney</li><li>-itis: inflammation; -pathy: disease or disorder</li><li>peri-: around; hyper-: excessive or above normal</li></ul><div class="actions"><button class="btn small" onclick="openLesson(4)">Open lesson →</button><button class="btn outline small" onclick="markLesson('roots')">Mark studied</button></div></article>
+  <article class="lesson-card"><div class="lesson-label">UNIT 06 · PHARMACY</div><h3>Pharmaceutical Latin</h3><p>Introductory vocabulary for common dosage forms and traditional prescription verbs. Actual prescriptions must follow current institutional and legal standards.</p><ul><li>Tabuletta, capsula, solutio, unguentum</li><li>Recipe, misce, da and signa</li><li>Distinguish learning examples from real orders</li></ul><div class="actions"><button class="btn small" onclick="openLesson(5)">Open lesson →</button><button class="btn outline small" onclick="markLesson('pharmacy')">Mark studied</button></div></article>
+  <article class="lesson-card"><div class="lesson-label">UNIT 07 · APPLIED VOCABULARY</div><h3>Body systems and anatomical regions</h3><p>Build vocabulary across musculoskeletal, visceral, cardiovascular, lymphatic, nervous and sensory systems.</p><ul><li>Ossa, juncturae and musculi</li><li>Digestive, respiratory and urinary systems</li><li>Nervous system, sense organs and integument</li></ul><div class="actions"><button class="btn small" onclick="openLesson(6)">Open lesson →</button><button class="btn outline small" onclick="markLesson('systems')">Mark studied</button></div></article>
+  <article class="lesson-card"><div class="lesson-label">UNIT 08 · REVISION</div><h3>Translation and self-assessment</h3><p>Practise moving between Latin and English, identify grammatical forms and review weak areas.</p><ul><li>Term matching</li><li>Declension and agreement practice</li><li>Mixed revision quizzes</li></ul><div class="actions"><button class="btn small" onclick="openLesson(7)">Open lesson →</button><button class="btn outline small" onclick="showView('quiz')">Quiz centre</button></div></article>
+ </div>
+ <div id="lessonReader" class="panel hidden" style="margin-top:16px" aria-live="polite">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+   <div><span class="tag" id="readerUnit">LESSON</span><h2 id="readerTitle" style="margin:8px 0 2px">Lesson title</h2><p id="readerSubtitle" class="muted" style="margin:0;font-size:12px"></p></div>
+   <button class="btn outline small" onclick="closeLesson()">✕ Close lesson</button>
+  </div>
+  <div id="readerBody" style="margin-top:18px;max-width:900px"></div>
+  <div class="actions" style="margin-top:18px;justify-content:space-between">
+   <button class="btn soft" id="readerPrev" onclick="moveLesson(-1)">← Previous lesson</button>
+   <button class="btn" id="readerMark" onclick="markCurrentLesson()">Mark as studied ✓</button>
+   <button class="btn soft" id="readerNext" onclick="moveLesson(1)">Next lesson →</button>
+  </div>
+ </div>
+  <div class="notice">The uploaded textbooks are copyrighted teaching references. Radix uses their topic structure and short terminology examples to create original explanations and exercises; it does not reproduce their chapters or exercise sets wholesale.</div>
+</section>
+
+<section class="view" id="library">
+ <div class="section-head"><div><h2>Terminology library</h2><p>Search by Latin term, English meaning, grammatical note or category.</p></div></div>
+ <div class="toolbar"><input class="field grow" id="searchTerm" type="search" placeholder="Search e.g. cor, kidney, genitive, -itis…" aria-label="Search terminology"><select class="field" id="filterCategory" aria-label="Filter category"><option value="all">All categories</option><option>Anatomy</option><option>Grammar</option><option>Clinical</option><option>Pharmacy</option><option>Word parts</option></select><select class="field" id="filterSource" aria-label="Filter source"><option value="all">All sources</option><option value="uploaded">Uploaded study guides</option><option value="fipat">FIPAT terminology</option><option value="open">Open educational sources</option><option value="student">Student article</option></select><button class="btn soft" onclick="showSavedTerms()">Saved ☆</button></div>
+ <div class="muted" id="resultCount" style="font-size:11px;margin:0 0 10px" aria-live="polite"></div><div class="term-grid" id="termGrid"></div>
+ <div class="notice blue">A dictionary entry is a learning aid. Latin spelling, grammatical gender and official anatomical naming should be checked against the cited reference and the university syllabus. Some medical word elements are Greek-derived rather than Latin.</div>
+</section>
+
+<section class="view" id="atlas">
+ <div class="section-head"><div><h2>Visual learning atlas</h2><p>Corrected conceptual diagrams with clear labels, consistent colour keys and text alternatives.</p></div></div>
+ <div class="diagram-grid">
+  <article class="diagram-card"><h3>Three anatomical planes</h3><p>Each panel shows one plane and the direction in which it divides the body.</p><div class="svgwrap"><svg viewBox="0 0 660 310" role="img" aria-labelledby="planesTitle planesDesc"><title id="planesTitle">Three anatomical planes</title><desc id="planesDesc">Three perspective cuboids show the sagittal plane as a vertical sheet through the midline dividing left and right, the coronal plane as a vertical sheet dividing anterior and posterior, and the transverse plane as a horizontal sheet dividing superior and inferior.</desc>
+  <g transform="translate(20 12)"><rect x="0" y="0" width="190" height="278" rx="14" fill="#fff" stroke="#d9e2ef"/><text x="95" y="25" text-anchor="middle" class="svg-label">SAGITTAL</text><g transform="translate(24 42)"><path d="M22 34 L102 34 L128 20 L48 20 Z" fill="#f1f4f8" stroke="#71829b" stroke-width="2"/><path d="M22 34 L102 34 L102 174 L22 174 Z" fill="#e8edf5" stroke="#71829b" stroke-width="2"/><path d="M102 34 L128 20 L128 160 L102 174 Z" fill="#dce5f0" stroke="#71829b" stroke-width="2"/><path d="M62 34 L88 20 L88 160 L62 174 Z" fill="#d65b78" opacity=".78" stroke="#a43f59" stroke-width="1.5"/><path d="M62 34 L62 174" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 4"/></g><text x="95" y="247" text-anchor="middle" class="svg-small">Divides left and right</text><text x="95" y="264" text-anchor="middle" class="svg-small">portions</text></g>
+  <g transform="translate(235 12)"><rect x="0" y="0" width="190" height="278" rx="14" fill="#fff" stroke="#d9e2ef"/><text x="95" y="25" text-anchor="middle" class="svg-label">CORONAL / FRONTAL</text><g transform="translate(24 42)"><path d="M22 34 L102 34 L128 20 L48 20 Z" fill="#f1f4f8" stroke="#71829b" stroke-width="2"/><path d="M22 34 L102 34 L102 174 L22 174 Z" fill="#e8edf5" stroke="#71829b" stroke-width="2"/><path d="M102 34 L128 20 L128 160 L102 174 Z" fill="#dce5f0" stroke="#71829b" stroke-width="2"/><path d="M22 92 L102 92 L128 78 L48 78 Z" fill="#249b9b" opacity=".8" stroke="#167a7a" stroke-width="1.5"/><path d="M22 92 L102 92 L102 101 L22 101 Z" fill="#249b9b" opacity=".55"/></g><text x="95" y="247" text-anchor="middle" class="svg-small">Divides anterior and</text><text x="95" y="264" text-anchor="middle" class="svg-small">posterior portions</text></g>
+  <g transform="translate(450 12)"><rect x="0" y="0" width="190" height="278" rx="14" fill="#fff" stroke="#d9e2ef"/><text x="95" y="25" text-anchor="middle" class="svg-label">TRANSVERSE</text><g transform="translate(24 42)"><path d="M22 34 L102 34 L128 20 L48 20 Z" fill="#f1f4f8" stroke="#71829b" stroke-width="2"/><path d="M22 34 L102 34 L102 174 L22 174 Z" fill="#e8edf5" stroke="#71829b" stroke-width="2"/><path d="M102 34 L128 20 L128 160 L102 174 Z" fill="#dce5f0" stroke="#71829b" stroke-width="2"/><path d="M22 105 L102 105 L128 91 L48 91 Z" fill="#8262c9" opacity=".82" stroke="#6549a8" stroke-width="1.5"/></g><text x="95" y="247" text-anchor="middle" class="svg-small">Divides superior and</text><text x="95" y="264" text-anchor="middle" class="svg-small">inferior portions</text></g>
+  </svg></div><p class="muted">Schematic blocks are not to scale. A sagittal plane is vertical and divides left/right; a coronal plane is vertical and divides front/back; a transverse plane is horizontal and divides upper/lower.</p></article>
+  <article class="diagram-card"><h3>How an anatomical term is built</h3><p>Example pattern: head noun + genitive noun + adjective.</p><div class="svgwrap"><svg viewBox="0 0 660 310" role="img" aria-labelledby="termTitle termDesc"><title id="termTitle">Anatomical term construction</title><desc id="termDesc">A three-part diagram explains the head noun, genitive attribute and agreeing adjective, with the example corpus vertebrae cervicalis.</desc><rect x="18" y="22" width="190" height="110" rx="14" fill="#e9efff" stroke="#6484d0" stroke-width="2"/><rect x="235" y="22" width="190" height="110" rx="14" fill="#e5f6f1" stroke="#48a99a" stroke-width="2"/><rect x="452" y="22" width="190" height="110" rx="14" fill="#fff0e8" stroke="#d89a60" stroke-width="2"/><g class="svg-label" text-anchor="middle"><text x="113" y="57">HEAD NOUN</text><text x="330" y="57">GENITIVE NOUN</text><text x="547" y="57">ADJECTIVE</text></g><g class="svg-small" text-anchor="middle"><text x="113" y="82">names the structure</text><text x="330" y="82">“of …” relationship</text><text x="547" y="82">agrees with its noun</text><text x="113" y="103">corpus</text><text x="330" y="103">vertebrae</text><text x="547" y="103">cervicalis</text></g><g stroke="#7889a6" stroke-width="2"><path d="M208 77 H230 M425 77 H447"/></g><text x="330" y="178" text-anchor="middle" class="svg-label">Corpus vertebrae cervicalis</text><text x="330" y="202" text-anchor="middle" class="svg-small">Body of a cervical vertebra</text><rect x="55" y="230" width="550" height="48" rx="10" fill="#f0f4fa"/><text x="330" y="259" text-anchor="middle" class="svg-small">Check the dictionary form, case, gender and number before translating.</text></svg></div><p class="muted">The example illustrates a common construction pattern; the adjective agrees with the head noun, not the genitive attribute.</p></article>
+  <article class="diagram-card"><h3>Clinical word analysis</h3><p>Examples from Praveen Sandhwani's uploaded student article.</p><div class="svgwrap"><svg viewBox="0 0 660 300" role="img" aria-labelledby="rootTitle rootDesc"><title id="rootTitle">Clinical word elements</title><desc id="rootDesc">A word analysis diagram breaks pericarditis into peri meaning around, cardi meaning heart, and itis meaning inflammation.</desc><g transform="translate(24 38)"><rect width="180" height="88" rx="13" fill="#e9efff" stroke="#6484d0" stroke-width="2"/><text x="90" y="31" text-anchor="middle" class="svg-label">peri-</text><text x="90" y="55" text-anchor="middle" class="svg-small">around</text></g><text x="220" y="89" class="svg-label">+</text><g transform="translate(244 38)"><rect width="180" height="88" rx="13" fill="#e5f6f1" stroke="#48a99a" stroke-width="2"/><text x="90" y="31" text-anchor="middle" class="svg-label">cardi-</text><text x="90" y="55" text-anchor="middle" class="svg-small">heart</text></g><text x="440" y="89" class="svg-label">+</text><g transform="translate(464 38)"><rect width="170" height="88" rx="13" fill="#fff0e8" stroke="#d89a60" stroke-width="2"/><text x="85" y="31" text-anchor="middle" class="svg-label">-itis</text><text x="85" y="55" text-anchor="middle" class="svg-small">inflammation</text></g><text x="330" y="177" text-anchor="middle" class="svg-label">PERICARDITIS</text><text x="330" y="202" text-anchor="middle" class="svg-small">Linguistic meaning: inflammation around the heart</text><text x="330" y="260" text-anchor="middle" class="svg-small">Word analysis supports vocabulary learning; it does not establish diagnosis or clinical details.</text></svg></div></article>
+  <article class="diagram-card"><h3>Adjective agreement</h3><p>One adjective changes its ending to agree with noun gender.</p><div class="svgwrap"><svg viewBox="0 0 660 300" role="img" aria-labelledby="agreeTitle agreeDesc"><title id="agreeTitle">Latin adjective agreement</title><desc id="agreeDesc">Profundus changes to profunda with a feminine noun and profundum with a neuter noun.</desc><g transform="translate(20 35)"><rect width="190" height="190" rx="14" fill="#edf2ff" stroke="#9cb0df"/><text x="95" y="31" text-anchor="middle" class="svg-label">MASCULINE</text><text x="95" y="78" text-anchor="middle" class="svg-label">musculus</text><text x="95" y="112" text-anchor="middle" class="svg-small">profundus</text><text x="95" y="152" text-anchor="middle" class="svg-small">deep muscle</text></g><g transform="translate(235 35)"><rect width="190" height="190" rx="14" fill="#eaf7f3" stroke="#91cbbb"/><text x="95" y="31" text-anchor="middle" class="svg-label">FEMININE</text><text x="95" y="78" text-anchor="middle" class="svg-label">arteria</text><text x="95" y="112" text-anchor="middle" class="svg-small">profunda</text><text x="95" y="152" text-anchor="middle" class="svg-small">deep artery</text></g><g transform="translate(450 35)"><rect width="190" height="190" rx="14" fill="#fff2e9" stroke="#e5b48c"/><text x="95" y="31" text-anchor="middle" class="svg-label">NEUTER</text><text x="95" y="78" text-anchor="middle" class="svg-label">ligamentum</text><text x="95" y="112" text-anchor="middle" class="svg-small">profundum</text><text x="95" y="152" text-anchor="middle" class="svg-small">deep ligament</text></g><text x="330" y="266" text-anchor="middle" class="svg-small">The adjective ending follows the noun's gender, case and number.</text></svg></div></article>
+ </div>
+ <div class="notice blue">These are intentionally simplified teaching schematics rather than anatomical illustrations for clinical use. Labels are text-based and colour is not the only way information is conveyed.</div>
+</section>
+
+<section class="view" id="cards">
+ <div class="section-head"><div><h2>Flashcard revision</h2><p>Recall the meaning before revealing it. Use the arrow keys to move between cards.</p></div><span class="tag" id="cardPosition">CARD 1</span></div>
+ <div class="flash-wrap"><button class="flash-card" id="flashCard" onclick="flipCard()" aria-label="Reveal flashcard meaning"><div><div class="eyebrow" style="color:#7388bb">LATIN TERM</div><div class="flash-latin" id="flashLatin">Musculus</div><div class="flash-meaning muted" id="flashMeaning">Tap or press Space to reveal</div></div></button><div class="flash-controls"><button class="btn soft" onclick="prevCard()">← Previous</button><button class="btn" onclick="nextCard()">Next →</button><button class="btn outline" onclick="shuffleCards()">Shuffle</button></div></div>
+</section>
+
+<section class="view" id="quiz">
+ <div class="section-head"><div><h2>Quiz centre</h2><p>Mixed questions from grammar, anatomy and medical word elements.</p></div></div>
+ <div class="panel quiz-box"><div style="display:flex;justify-content:space-between;gap:10px"><span class="tag" id="quizCount">QUESTION 1</span><span class="muted" id="quizScore" style="font-size:11px">Score: 0</span></div><div class="quiz-question" id="quizQuestion">What does musculus mean?</div><div id="quizOptions"></div><p id="quizFeedback" class="muted" aria-live="polite"></p><button class="btn" id="nextQuestion" onclick="advanceQuiz()" disabled>Next question →</button></div>
+</section>
+
+<section class="view" id="builder">
+ <div class="section-head"><div><h2>Medical word builder</h2><p>Explore how word elements combine. The output is a linguistic learning example, not a clinical interpretation.</p></div></div>
+ <div class="two"><div class="panel"><h3>Build a term</h3><label for="prefixSelect" class="muted">Prefix</label><select class="field" id="prefixSelect" style="width:100%;margin:5px 0 12px"><option value="">— no prefix —</option><option value="peri">peri- (around)</option><option value="hyper">hyper- (excessive / above normal)</option><option value="hypo">hypo- (below / deficient)</option><option value="brady">brady- (slow)</option><option value="tachy">tachy- (fast)</option></select><label for="rootSelect" class="muted">Root / combining form</label><select class="field" id="rootSelect" style="width:100%;margin:5px 0 12px"><option value="cardi">cardi- (heart)</option><option value="arthr">arthr- (joint)</option><option value="hepat">hepat- (liver)</option><option value="nephr">nephr- (kidney)</option><option value="gastr">gastr- (stomach)</option><option value="dermat">dermat- (skin)</option><option value="my">my- (muscle)</option><option value="neur">neur- (nerve)</option><option value="encephal">encephal- (brain)</option></select><label for="suffixSelect" class="muted">Suffix</label><select class="field" id="suffixSelect" style="width:100%;margin:5px 0 12px"><option value="itis">-itis (inflammation)</option><option value="pathy">-pathy (disease / disorder)</option><option value="algia">-algia (pain)</option><option value="logia">-logia (study / science of)</option></select><button class="btn" onclick="buildWord()">Build word</button></div><div class="panel"><h3>Word analysis</h3><div class="builder" id="builderParts"><span class="part prefix">peri-</span><span class="part root">cardi-</span><span class="part suffix">-itis</span></div><h2 id="builtWord" style="color:var(--blue);margin:16px 0 4px">Pericarditis</h2><p id="builtMeaning" class="muted">Linguistic construction: around + heart + inflammation.</p><div class="notice">Medical terminology includes historical and irregular forms. Not every word can be reliably decoded by splitting it into parts.</div></div></div>
+</section>
+
+<section class="view" id="tools">
+ <div class="section-head"><div><h2>Personal study desk</h2><p>Save notes, bookmark terms and export your revision material.</p></div></div>
+ <div class="two"><div class="panel"><h3>My notes</h3><input class="field" id="noteTitle" style="width:100%;margin:7px 0" placeholder="Note title"><textarea class="note" id="noteBody" placeholder="Write a grammar rule, vocabulary note or question…" aria-label="Study note text"></textarea><div class="actions" style="margin-top:9px"><button class="btn" onclick="saveNote()">Save note</button><button class="btn soft" onclick="exportNotes()">Export notes</button></div><div id="notesList" style="margin-top:13px"></div></div><div class="panel"><h3>Study preferences</h3><p class="muted" style="font-size:12px">Accessibility and revision tools are saved in this browser.</p><div class="actions"><button class="btn soft" onclick="toggleTheme()">Toggle light / dark mode</button><button class="btn soft" onclick="increaseFont()">Increase text size</button><button class="btn soft" onclick="resetFont()">Reset text size</button></div><hr style="border:0;border-top:1px solid var(--line);margin:17px 0"><h3>Progress</h3><p id="lessonProgress" class="muted" style="font-size:12px">No lessons marked as studied yet.</p><button class="btn outline small" onclick="resetProgress()">Reset local progress</button><div class="notice blue">Notes, saved terms and lesson ticks currently stay in this browser. Sign-in is not connected to cloud note synchronisation yet.</div></div></div>
+</section>
+
+<section class="view" id="sources">
+ <div class="section-head"><div><h2>Sources, references and attribution</h2><p>Uploaded study materials and independently checked open educational references.</p></div></div>
+ <div class="source-list">
+  <article class="source"><h3>1. Abel A. S. and Kokareva E. V. (2022). <i>The Latin Language and the Basics of Medical Terminology: Anatomical Terminology</i>, 2nd ed.</h3><p>Uploaded PDF used for the sequence of Latin phonetics, noun categories, declensions I–V, adjective groups, plural forms, anatomical phrase structure and vocabulary. Used as a study reference; textbook prose and exercise sets are not reproduced.</p><p>Copyright belongs to the authors and Pirogov Russian National Research Medical University. Consult the original book for full lessons.</p></article>
+  <article class="source"><h3>2. Dadueva A. S. (2024). <i>Latin Anatomical Terminology: Study Guide</i>.</h3><p>Uploaded PDF used to organise practice around nouns and non-agreed attributes, adjectives and agreed attributes, comparative/superlative forms, prefixes, third-declension nouns, and nominative/genitive plural.</p><p>Copyrighted study guide; Radix uses its topic outline as a learning map, not as copied exercise content.</p></article>
+  <article class="source"><h3>3. Titiyevska T., Svitlytsky A., Gordiyenko O., Kulichenko A. and Pashko O. (2019). <i>Latin. Human Anatomy</i>.</h3><p>Uploaded PDF used as a reference for lexical minima and examples across anatomical nouns, adjectives, body regions, bones, muscles, glands, vessels, nerves and organ systems.</p><p>Entries are selectively referenced and should be checked against the printed source and course syllabus.</p></article>
+  <article class="source"><h3>4. FIPAT (2019; adopted 2020). <i>Terminologia Anatomica</i>, 2nd ed.</h3><p>Official international anatomical terminology reference. Its individual terms are stated to be public domain; the publication as a whole is CC BY-ND 4.0. Radix uses individual terms as terminology references, cites the source, and does not adapt or reproduce the full table layout.</p><p><a href="https://cdn.dal.ca/content/dam/dalhousie/pdf/library/FIPAT/TA2/FIPAT-TA2-Front-Matter.pdf" target="_blank" rel="noopener">FIPAT front matter and licence</a></p></article>
+  <article class="source"><h3>5. Ernstmeyer K. and Christman E. (eds.) (2024). <i>Medical Terminology</i>, 2nd ed. Open RN.</h3><p>Open educational resource licensed CC BY 4.0. Used for word-part learning: prefixes, roots, combining vowels and suffixes, and terminology across body systems. Attribution is required for reused material; Radix's explanations are independently written.</p><p><a href="https://www.ncbi.nlm.nih.gov/books/NBK607454/" target="_blank" rel="noopener">Read the Open RN textbook</a></p></article>
+  <article class="source"><h3>6. OpenStax. <i>Anatomy and Physiology 2e</i>.</h3><p>Open educational anatomy reference. The book is CC BY-NC-SA 4.0 except where otherwise noted. Useful for checking body-system explanations and anatomy learning structure. Reuse must retain attribution and the applicable share-alike / non-commercial terms.</p><p><a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/preface" target="_blank" rel="noopener">OpenStax licence and preface</a></p></article>
+  <article class="source"><h3>7. Allen, J. H. and Greenough, J. B. et al. (1903). <i>New Latin Grammar for Schools and Colleges</i>.</h3><p>Public-domain grammar reference listed in the Library of Congress catalogue. Suitable for checking general classical Latin grammar; medical terminology course conventions may differ.</p><p><a href="https://www.loc.gov/item/32016293/" target="_blank" rel="noopener">Library of Congress catalogue</a></p></article>
+  <article class="source"><h3>9. Kondratyev D. K., Vylegzhanina O. E. and Knyazeva J. V. (2005). <i>Latin and Fundamentals of Medical Terminology for Medical Students</i>. Grodno State Medical University.</h3><p>Uploaded 252-page PDF used to build Radix AI's original, paraphrased study notes across anatomical, clinical and pharmaceutical terminology. AI answers can cite lesson page ranges from this edition. The book is copyrighted; Radix does not reproduce its full prose, dictionaries or exercise sets.</p><p><strong>Edition caution:</strong> pharmaceutical examples and prescription conventions are historical course material from 2005. They are included for language study only, not for current prescribing or medication guidance.</p></article>
+  <article class="source"><h3>8. Praveen Sandhwani. <i>The Role of Latin and Greek Roots in Understanding Human Diseases: A Linguistic and Medical Analysis</i>.</h3><p>Uploaded student article, pp. 473–477, International Journal of Scientific & Educational Research. Used as an original student-authored learning resource for linguistic analysis of arthritis, hepatitis, nephritis, gastritis, dermatitis, myositis, appendicitis, encephalitis, neuropathy, myopathy and pericarditis.</p><p>Its central caution is preserved: analysing word parts is a vocabulary tool and does not reveal a disease's full clinical picture, cause, severity, diagnosis or treatment.</p></article>
+ </div>
+ <div class="notice">A file titled “View of Latin Language and Medical Terminology.pdf” was present in the uploaded collection but its pages were not readable as text in this processing pass, so it has not been used to populate lessons. The unrelated PDF “0970279.pdf” concerns a urology referral study and was excluded. Copyrighted books are references, not permission to republish their full content.</div>
+</section>
+
+<div class="footer">RADIX · Created and developed by Praveen Sandhwani · Independent educational project</div>
+</div></main></div>
+
+<button class="ai-fab" type="button" onclick="openRadixAI()" aria-haspopup="dialog"><span>✧</span>Radix AI</button>
+<div class="ai-overlay" id="aiOverlay" role="presentation" onclick="if(event.target===this)closeRadixAI()">
+ <section class="ai-panel" role="dialog" aria-modal="true" aria-labelledby="aiTitle">
+  <header class="ai-head">
+   <div class="ai-mark" aria-hidden="true">✧</div>
+   <div class="ai-head-copy"><b id="aiTitle">Radix AI Tutor</b><small>Medical Latin · Terminology · Study support</small></div>
+   <button class="ai-close" type="button" onclick="closeRadixAI()" aria-label="Close Radix AI">×</button>
+  </header>
+  <div class="ai-context">Book-grounded tutor · Kondratyev et al. (2005) · Anatomical, clinical and pharmaceutical Latin. Educational use only.</div>
+  <div class="ai-messages" id="aiMessages" aria-live="polite">
+   <div class="ai-msg bot">Salve! I’m Radix AI, your Medical Latin study tutor. Ask me about Latin grammar, anatomical terms, prefixes, roots, suffixes or your Radix lessons. I can also make practice questions and explain answers step by step.</div>
+  </div>
+  <div class="ai-typing" id="aiTyping">Radix AI is thinking…</div>
+  <div class="ai-suggestions">
+   <button type="button" onclick="useAISuggestion('Explain the five Latin declensions with simple examples.')">Five declensions</button>
+   <button type="button" onclick="useAISuggestion('Break down the term pericarditis into its word elements.')">Analyse a term</button>
+   <button type="button" onclick="useAISuggestion('Give me five beginner Medical Latin quiz questions, one at a time.')">Quiz me</button>
+   <button type="button" onclick="useAISuggestion('Explain adjective agreement in anatomical Latin.')">Adjective agreement</button>
+  </div>
+  <form class="ai-form" id="aiForm">
+   <textarea class="ai-input" id="aiInput" rows="1" maxlength="2000" placeholder="Ask your Medical Latin question…" aria-label="Message Radix AI"></textarea>
+   <button class="ai-send" id="aiSend" type="submit">Send</button>
+  </form>
+  <div class="ai-footnote">AI responses can contain mistakes. Check important terminology against your course materials and authoritative references. Do not enter personal or confidential information.</div>
+ </section>
+</div>
+
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<script>
+const terms = [
+{l:"ala, ae f",m:"wing",c:"Anatomy",g:"First declension · feminine",s:"uploaded"},
+{l:"apertura, ae f",m:"opening / aperture",c:"Anatomy",g:"First declension · feminine",s:"uploaded"},
+{l:"arteria, ae f",m:"artery",c:"Anatomy",g:"First declension · feminine",s:"uploaded"},
+{l:"auris, is f",m:"ear",c:"Anatomy",g:"Third declension · feminine",s:"uploaded"},
+{l:"caput, capitis n",m:"head",c:"Anatomy",g:"Third declension · neuter",s:"uploaded"},
+{l:"cartilago, inis f",m:"cartilage",c:"Anatomy",g:"Third declension · feminine",s:"uploaded"},
+{l:"cerebrum, i n",m:"brain",c:"Anatomy",g:"Second declension · neuter",s:"uploaded"},
+{l:"clavicula, ae f",m:"clavicle",c:"Anatomy",g:"First declension · feminine",s:"uploaded"},
+{l:"cor, cordis n",m:"heart",c:"Anatomy",g:"Third declension · neuter",s:"uploaded"},
+{l:"costa, ae f",m:"rib",c:"Anatomy",g:"First declension · feminine",s:"uploaded"},
+{l:"cutis, is f",m:"skin",c:"Anatomy",g:"Third declension · feminine",s:"uploaded"},
+{l:"dens, dentis m",m:"tooth",c:"Anatomy",g:"Third declension · masculine",s:"uploaded"},
+{l:"digitus, i m",m:"finger / toe",c:"Anatomy",g:"Second declension · masculine",s:"uploaded"},
+{l:"ductus, us m",m:"duct",c:"Anatomy",g:"Fourth declension · masculine",s:"uploaded"},
+{l:"femur, femoris n",m:"thigh bone / femur",c:"Anatomy",g:"Third declension · neuter",s:"uploaded"},
+{l:"fibula, ae f",m:"fibula",c:"Anatomy",g:"First declension · feminine",s:"uploaded"},
+{l:"glandula, ae f",m:"gland",c:"Anatomy",g:"First declension · feminine",s:"uploaded"},
+{l:"humerus, i m",m:"humerus",c:"Anatomy",g:"Second declension · masculine",s:"uploaded"},
+{l:"intestinum, i n",m:"intestine",c:"Anatomy",g:"Second declension · neuter",s:"uploaded"},
+{l:"ligamentum, i n",m:"ligament",c:"Anatomy",g:"Second declension · neuter",s:"uploaded"},
+{l:"lingua, ae f",m:"tongue / language",c:"Anatomy",g:"First declension · feminine",s:"uploaded"},
+{l:"lobus, i m",m:"lobe",c:"Anatomy",g:"Second declension · masculine",s:"uploaded"},
+{l:"mandibula, ae f",m:"mandible / lower jaw",c:"Anatomy",g:"First declension · feminine",s:"uploaded"},
+{l:"membrum, i n",m:"limb / member",c:"Anatomy",g:"Second declension · neuter",s:"uploaded"},
+{l:"musculus, i m",m:"muscle",c:"Anatomy",g:"Second declension · masculine",s:"uploaded"},
+{l:"nasus, i m",m:"nose",c:"Anatomy",g:"Second declension · masculine",s:"uploaded"},
+{l:"nervus, i m",m:"nerve",c:"Anatomy",g:"Second declension · masculine",s:"uploaded"},
+{l:"oculus, i m",m:"eye",c:"Anatomy",g:"Second declension · masculine",s:"uploaded"},
+{l:"organum, i n",m:"organ",c:"Anatomy",g:"Second declension · neuter",s:"uploaded"},
+{l:"os, ossis n",m:"bone",c:"Anatomy",g:"Third declension · neuter; distinguish from ōs, ōris n (mouth)",s:"uploaded"},
+{l:"pes, pedis m",m:"foot",c:"Anatomy",g:"Third declension · masculine",s:"uploaded"},
+{l:"phalanx, ngis f",m:"phalanx",c:"Anatomy",g:"Third declension · feminine",s:"uploaded"},
+{l:"plexus, us m",m:"plexus",c:"Anatomy",g:"Fourth declension · masculine",s:"uploaded"},
+{l:"pulmo, onis m",m:"lung",c:"Anatomy",g:"Third declension · masculine",s:"uploaded"},
+{l:"radius, i m",m:"radius",c:"Anatomy",g:"Second declension · masculine",s:"uploaded"},
+{l:"ramus, i m",m:"branch",c:"Anatomy",g:"Second declension · masculine",s:"uploaded"},
+{l:"ren, renis m",m:"kidney",c:"Anatomy",g:"Third declension · masculine",s:"uploaded"},
+{l:"scapula, ae f",m:"scapula / shoulder blade",c:"Anatomy",g:"First declension · feminine",s:"uploaded"},
+{l:"sinus, us m",m:"sinus",c:"Anatomy",g:"Fourth declension · masculine",s:"uploaded"},
+{l:"tibia, ae f",m:"tibia",c:"Anatomy",g:"First declension · feminine",s:"uploaded"},
+{l:"ulna, ae f",m:"ulna",c:"Anatomy",g:"First declension · feminine",s:"uploaded"},
+{l:"vas, vasis n",m:"vessel",c:"Anatomy",g:"Third declension · neuter; plural vasa",s:"uploaded"},
+{l:"vena, ae f",m:"vein",c:"Anatomy",g:"First declension · feminine",s:"uploaded"},
+{l:"ventriculus, i m",m:"ventricle; also stomach in some contexts",c:"Anatomy",g:"Second declension · masculine; context matters",s:"uploaded"},
+{l:"vertebra, ae f",m:"vertebra",c:"Anatomy",g:"First declension · feminine",s:"uploaded"},
+{l:"dexter, tra, trum",m:"right",c:"Anatomy",g:"Adjective · Group I",s:"uploaded"},
+{l:"sinister, tra, trum",m:"left",c:"Anatomy",g:"Adjective · Group I",s:"uploaded"},
+{l:"longus, a, um",m:"long",c:"Anatomy",g:"Adjective · Group I",s:"uploaded"},
+{l:"brevis, e",m:"short",c:"Anatomy",g:"Adjective · Group II",s:"uploaded"},
+{l:"profundus, a, um",m:"deep",c:"Anatomy",g:"Adjective · Group I",s:"uploaded"},
+{l:"superficialis, e",m:"superficial",c:"Anatomy",g:"Adjective · Group II",s:"uploaded"},
+{l:"transversus, a, um",m:"transverse",c:"Anatomy",g:"Adjective · Group I",s:"uploaded"},
+{l:"superior, ius",m:"upper / higher",c:"Anatomy",g:"Comparative adjective",s:"uploaded"},
+{l:"inferior, ius",m:"lower",c:"Anatomy",g:"Comparative adjective",s:"uploaded"},
+{l:"anterior, ius",m:"anterior",c:"Anatomy",g:"Comparative adjective",s:"fipat"},
+{l:"posterior, ius",m:"posterior",c:"Anatomy",g:"Comparative adjective",s:"fipat"},
+{l:"medialis, e",m:"medial",c:"Anatomy",g:"Adjective · Group II",s:"fipat"},
+{l:"lateralis, e",m:"lateral",c:"Anatomy",g:"Adjective · Group II",s:"fipat"},
+{l:"Nominativus",m:"nominative case",c:"Grammar",g:"Names the structure; common in anatomical dictionary forms",s:"uploaded"},
+{l:"Genetivus",m:"genitive case",c:"Grammar",g:"Often expresses an “of” relationship in anatomical terms",s:"uploaded"},
+{l:"Dativus",m:"dative case",c:"Grammar",g:"Case used for an indirect object in general Latin grammar",s:"uploaded"},
+{l:"Accusativus",m:"accusative case",c:"Grammar",g:"Case commonly used for a direct object",s:"uploaded"},
+{l:"Ablativus",m:"ablative case",c:"Grammar",g:"Case with several uses, including means and separation",s:"uploaded"},
+{l:"Declinatio prima",m:"first declension",c:"Grammar",g:"Genitive singular commonly ends in -ae",s:"uploaded"},
+{l:"Declinatio secunda",m:"second declension",c:"Grammar",g:"Genitive singular commonly ends in -i",s:"uploaded"},
+{l:"Declinatio tertia",m:"third declension",c:"Grammar",g:"Genitive singular commonly ends in -is",s:"uploaded"},
+{l:"Declinatio quarta",m:"fourth declension",c:"Grammar",g:"Genitive singular ends in -us",s:"uploaded"},
+{l:"Declinatio quinta",m:"fifth declension",c:"Grammar",g:"Genitive singular ends in -ei",s:"uploaded"},
+{l:"Singularis",m:"singular",c:"Grammar",g:"Grammatical number",s:"uploaded"},
+{l:"Pluralis",m:"plural",c:"Grammar",g:"Grammatical number",s:"uploaded"},
+{l:"Masculinum",m:"masculine",c:"Grammar",g:"Grammatical gender",s:"uploaded"},
+{l:"Femininum",m:"feminine",c:"Grammar",g:"Grammatical gender",s:"uploaded"},
+{l:"Neutrum",m:"neuter",c:"Grammar",g:"Grammatical gender",s:"uploaded"},
+{l:"Arthritis",m:"linguistically: inflammation of a joint",c:"Clinical",g:"arthr- (joint) + -itis (inflammation); not a full clinical definition",s:"student"},
+{l:"Hepatitis",m:"linguistically: inflammation of the liver",c:"Clinical",g:"hepat- (liver) + -itis (inflammation); not a full clinical definition",s:"student"},
+{l:"Nephritis",m:"linguistically: inflammation of the kidney",c:"Clinical",g:"nephr- (kidney) + -itis (inflammation); not a full clinical definition",s:"student"},
+{l:"Gastritis",m:"linguistically: inflammation of the stomach",c:"Clinical",g:"gastr- (stomach) + -itis (inflammation); not a full clinical definition",s:"student"},
+{l:"Dermatitis",m:"linguistically: inflammation of the skin",c:"Clinical",g:"dermat- (skin) + -itis (inflammation); not a full clinical definition",s:"student"},
+{l:"Myositis",m:"linguistically: inflammation of muscle tissue",c:"Clinical",g:"myos- (muscle) + -itis (inflammation); not a full clinical definition",s:"student"},
+{l:"Appendicitis",m:"linguistically: inflammation of the appendix",c:"Clinical",g:"appendic- + -itis; not a full clinical definition",s:"student"},
+{l:"Encephalitis",m:"linguistically: inflammation of the brain",c:"Clinical",g:"encephal- (brain) + -itis (inflammation); not a full clinical definition",s:"student"},
+{l:"Neuropathy",m:"disease or disorder of nerves",c:"Clinical",g:"neur(o)- (nerve) + -pathy (disease / disorder)",s:"student"},
+{l:"Myopathy",m:"disease or disorder of muscle",c:"Clinical",g:"my(o)- (muscle) + -pathy (disease / disorder)",s:"student"},
+{l:"Pericarditis",m:"linguistically: inflammation around the heart",c:"Clinical",g:"peri- (around) + cardi- (heart) + -itis (inflammation)",s:"student"},
+{l:"Acutus, a, um",m:"acute",c:"Clinical",g:"Adjective · Group I",s:"uploaded"},
+{l:"Chronicus, a, um",m:"chronic",c:"Clinical",g:"Adjective · Group I",s:"open"},
+{l:"Inflammatio, onis f",m:"inflammation",c:"Clinical",g:"Noun · third declension",s:"open"},
+{l:"Dolor, oris m",m:"pain",c:"Clinical",g:"Noun · third declension",s:"open"},
+{l:"Hyper-",m:"excessive / above normal",c:"Word parts",g:"Prefix; meaning depends on the term",s:"open"},
+{l:"Hypo-",m:"below / deficient",c:"Word parts",g:"Prefix; meaning depends on the term",s:"open"},
+{l:"Peri-",m:"around",c:"Word parts",g:"Prefix",s:"student"},
+{l:"Brady-",m:"slow",c:"Word parts",g:"Prefix",s:"open"},
+{l:"Tachy-",m:"fast",c:"Word parts",g:"Prefix",s:"open"},
+{l:"Cardi/o",m:"heart",c:"Word parts",g:"Greek combining form",s:"open"},
+{l:"Arthr/o",m:"joint",c:"Word parts",g:"Greek combining form",s:"student"},
+{l:"Hepat/o",m:"liver",c:"Word parts",g:"Greek combining form",s:"student"},
+{l:"Nephr/o",m:"kidney",c:"Word parts",g:"Greek combining form",s:"student"},
+{l:"Gastr/o",m:"stomach",c:"Word parts",g:"Greek combining form",s:"student"},
+{l:"Dermat/o",m:"skin",c:"Word parts",g:"Greek combining form",s:"student"},
+{l:"Neur/o",m:"nerve",c:"Word parts",g:"Greek combining form",s:"open"},
+{l:"Oste/o",m:"bone",c:"Word parts",g:"Greek combining form",s:"open"},
+{l:"-itis",m:"inflammation",c:"Word parts",g:"Suffix; does not describe cause or severity",s:"student"},
+{l:"-pathy",m:"disease / disorder",c:"Word parts",g:"Suffix",s:"student"},
+{l:"-algia",m:"pain",c:"Word parts",g:"Suffix",s:"open"},
+{l:"-logia",m:"study / science of",c:"Word parts",g:"Suffix / word-forming element",s:"open"},
+{l:"Tabuletta, ae f",m:"tablet",c:"Pharmacy",g:"First declension · feminine",s:"uploaded"},
+{l:"Capsula, ae f",m:"capsule",c:"Pharmacy",g:"First declension · feminine",s:"uploaded"},
+{l:"Solutio, onis f",m:"solution",c:"Pharmacy",g:"Third declension · feminine",s:"uploaded"},
+{l:"Unguentum, i n",m:"ointment",c:"Pharmacy",g:"Second declension · neuter",s:"uploaded"},
+{l:"Pulvis, pulveris m",m:"powder",c:"Pharmacy",g:"Third declension · masculine",s:"uploaded"},
+{l:"Aqua, ae f",m:"water",c:"Pharmacy",g:"First declension · feminine",s:"uploaded"},
+{l:"Recipe",m:"take",c:"Pharmacy",g:"Traditional prescription imperative; educational context only",s:"uploaded"},
+{l:"Misce",m:"mix",c:"Pharmacy",g:"Traditional prescription imperative; educational context only",s:"uploaded"},
+{l:"Da",m:"give",c:"Pharmacy",g:"Traditional prescription imperative; educational context only",s:"uploaded"},
+{l:"Signa",m:"label / write directions",c:"Pharmacy",g:"Traditional prescription imperative; educational context only",s:"uploaded"}
+];
+const modules=[
+["Lessons","Grammar, term structure and applied medical vocabulary.","📘","#eaf0ff","lessons"],
+["Terminology library","Search Latin entries, meanings and grammar notes.","⌕","#e5f6f2","library"],
+["Visual atlas","Clear conceptual diagrams with text explanations.","✣","#f1eaff","atlas"],
+["Flashcards","Active recall with shuffle and keyboard controls.","▣","#fff0e8","cards"],
+["Quiz centre","Test anatomy, declensions and word elements.","✓","#e8f5ee","quiz"],
+["Word builder","Break down common Greek and Latin word elements.","⌘","#fff0f4","builder"]
+];
+const $=id=>document.getElementById(id);
+let saved=new Set(JSON.parse(localStorage.getItem("radix_saved")||"[]"));
+let notes=JSON.parse(localStorage.getItem("radix_notes_v3")||"[]");
+let studied=new Set(JSON.parse(localStorage.getItem("radix_studied")||"[]"));
+let quizBest=Number(localStorage.getItem("radix_best")||0),quizAttempts=Number(localStorage.getItem("radix_attempts")||0);
+let activeSavedOnly=false;
+
+let lastLesson = localStorage.getItem("radix_last_lesson") || "pronunciation";
+let activityDate = localStorage.getItem("radix_activity_date") || "";
+let todayActionCount = Number(localStorage.getItem("radix_today_actions") || 0);
+function recordStudyAction(){
+ const today=new Date().toLocaleDateString("en-CA");
+ if(activityDate!==today){activityDate=today;todayActionCount=0;localStorage.setItem("radix_activity_date",today);}
+ todayActionCount++;
+ localStorage.setItem("radix_today_actions",String(todayActionCount));
+ updateDashboardProgress();
+}
+function updateDashboardProgress(){
+ const ids=["pronunciation","nouns","adjectives","terms","roots","pharmacy","systems","revision"];
+ const done=ids.filter(id=>studied.has(id)).length;
+ const pct=Math.round(done/ids.length*100);
+ if($("completedCount"))$("completedCount").textContent=done+"/8";
+ if($("courseProgressLabel"))$("courseProgressLabel").textContent=pct+"%";
+ if($("courseProgressBar"))$("courseProgressBar").style.width=pct+"%";
+ if($("todayActions"))$("todayActions").textContent=String(todayActionCount);
+ const rows=[
+  ["Alphabet, pronunciation and stress","pronunciation","Foundation"],
+  ["Nouns, gender and declensions","nouns","Grammar"],
+  ["Adjectives and agreement","adjectives","Grammar"],
+  ["Anatomical term construction","terms","Applied"],
+  ["Clinical roots and word elements","roots","Clinical"],
+  ["Pharmaceutical Latin","pharmacy","Pharmacy"],
+  ["Body systems and regions","systems","Anatomy"],
+  ["Translation and revision","revision","Practice"]
+ ];
+ if($("courseProgressList"))$("courseProgressList").innerHTML=rows.map((r,i)=>`<div class="course-progress-item"><div class="progress-top"><span>${i+1}. ${r[0]}</span><b>${studied.has(r[1])?"Completed ✓":r[2]}</b></div><div class="bar"><span style="width:${studied.has(r[1])?100:0}%"></span></div></div>`).join("");
+ const next=rows.find(r=>!studied.has(r[1]));
+ const current=rows.find(r=>r[1]===lastLesson)||rows[0];
+ if($("continueTitle"))$("continueTitle").textContent=next?current[0]:"All lessons completed";
+ if($("continueDescription"))$("continueDescription").textContent=next?(studied.has(current[1])?"Great work. Continue with the next topic: "+next[0]+".":"Continue the lesson you last opened, or follow the recommended sequence."):"You have marked all eight learning units as studied. Revisit any lesson or test your knowledge.";
+ if($("continueButton"))$("continueButton").textContent=next?"Continue learning →":"Review lessons →";
+}
+function continueLearning(){
+ const ids=["pronunciation","nouns","adjectives","terms","roots","pharmacy","systems","revision"];
+ const next=ids.find(id=>!studied.has(id))||lastLesson;
+ const index=ids.indexOf(next);
+ showView("lessons");openLesson(Math.max(0,index));
+}
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function toast(s){$("toast").textContent=s;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),2300)}
+
+function runGlobalSearch(){
+ const q=$("globalSearch").value.trim().toLowerCase();
+ if(!q)return;
+ const routes=[
+  ["dashboard","home"],["home","home"],["lesson","lessons"],["grammar","lessons"],
+  ["terminology","library"],["vocabulary","library"],["atlas","atlas"],["anatomy","atlas"],
+  ["flashcard","cards"],["quiz","quiz"],["exam","quiz"],["builder","builder"],
+  ["word builder","builder"],["notes","tools"],["study desk","tools"],["sources","sources"]
+ ];
+ const route=routes.find(([label])=>q===label||(q.length>=3&&label.startsWith(q))||(label.length>=3&&q.includes(label)));
+ showView(route?route[1]:"library");
+ $("searchTerm").value=q;
+ activeSavedOnly=false;
+ if($("filterCategory"))$("filterCategory").value="all";
+ if($("filterSource"))$("filterSource").value="all";
+ renderTerms();
+ if(!route && !$("termGrid").textContent.includes("No matching"))toast("Showing terminology search results");
+ $("globalSearch").blur();
+}
+$("globalSearch").addEventListener("keydown",e=>{if(e.key==="Enter")runGlobalSearch();if(e.key==="Escape"){$("globalSearch").value="";$("globalSearch").blur()}});
+
+function showView(id){closeNav();document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));document.querySelectorAll(".nav button").forEach(b=>{b.classList.toggle("active",b.dataset.view===id);if(b.dataset.view===id)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});$("crumb").textContent=({home:"Learning dashboard",lessons:"Structured lessons",library:"Terminology library",atlas:"Visual learning atlas",cards:"Flashcard revision",quiz:"Quiz centre",builder:"Medical word builder",tools:"Personal study desk",sources:"Sources and attribution"})[id]||"Radix";window.scrollTo({top:0,behavior:"smooth"})}
+function toggleNav(){const open=!$("sidebar").classList.contains("open");$("sidebar").classList.toggle("open",open);$("navScrim").classList.toggle("show",open);$("menuToggle").setAttribute("aria-expanded",String(open));document.body.style.overflow=open?"hidden":""}
+function closeNav(){$("sidebar").classList.remove("open");$("navScrim").classList.remove("show");if($("menuToggle"))$("menuToggle").setAttribute("aria-expanded","false");document.body.style.overflow=""}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+$("moduleGrid").innerHTML=modules.map(m=>`<article class="module"><div class="symbol" style="background:${m[3]}">${m[2]}</div><h3>${m[0]}</h3><p>${m[1]}</p><div class="module-foot"><span>Learning area</span><button class="btn small" onclick="showView('${m[4]}')">Open →</button></div></article>`).join("");
+$("termCount").textContent=terms.length+"+";
+function sourceLabel(s){return ({uploaded:"Uploaded study guide",fipat:"FIPAT terminology",open:"Open educational source",student:"Student article"})[s]||"Reference"}
+function renderTerms(){let q=$("searchTerm").value.toLowerCase().trim(),c=$("filterCategory").value,s=$("filterSource").value;let list=terms.filter(t=>(!activeSavedOnly||saved.has(t.l))&&(c==="all"||t.c===c)&&(s==="all"||t.s===s)&&(!q||(t.l+" "+t.m+" "+t.g+" "+t.c).toLowerCase().includes(q)));$("resultCount").textContent=`Showing ${list.length} of ${terms.length} entries${activeSavedOnly?" · saved terms":""}`;$("termGrid").innerHTML=list.map(t=>`<article class="term-card"><div style="display:flex;justify-content:space-between;gap:8px"><span class="tag">${esc(t.c)}</span><button class="favorite ${saved.has(t.l)?"on":""}" aria-label="${saved.has(t.l)?"Remove":"Save"} ${esc(t.l)}" onclick="toggleSaved('${esc(t.l).replace(/'/g,"\\'")}')">${saved.has(t.l)?"★":"☆"}</button></div><h3>${esc(t.l)}</h3><p class="definition">${esc(t.m)}</p><p>${esc(t.g)}</p><p style="font-size:10px">Source: ${sourceLabel(t.s)}</p></article>`).join("")||'<div class="panel muted">No matching entries. Try another search or category.</div>';$("savedCount").textContent=saved.size}
+$("searchTerm").addEventListener("input",()=>{activeSavedOnly=false;renderTerms()});$("filterCategory").addEventListener("change",()=>{activeSavedOnly=false;renderTerms()});$("filterSource").addEventListener("change",()=>{activeSavedOnly=false;renderTerms()});
+function toggleSaved(l){saved.has(l)?saved.delete(l):saved.add(l);localStorage.setItem("radix_saved",JSON.stringify([...saved]));renderTerms();$("savedCount").textContent=saved.size;toast(saved.has(l)?"Term saved":"Term removed")}
+function showSavedTerms(){showView("library");activeSavedOnly=true;$("searchTerm").value="";$("filterCategory").value="all";$("filterSource").value="all";renderTerms()}
+renderTerms();
+
+const lessonUnits = [
+ {id:"pronunciation",title:"Alphabet, pronunciation and stress",sub:"Unit 01 · Foundations",body:`
+  <h3>1. The Latin alphabet in medical terminology</h3><p>Medical Latin uses the Latin alphabet. In study, pay special attention to vowel sounds and combinations that appear frequently in anatomical and pharmaceutical terms.</p>
+  <h3>2. Common letter combinations</h3><ul><li><b>ch</b> appears in words such as <i>chorda</i>.</li><li><b>ph</b> appears in Greek-derived medical vocabulary.</li><li><b>th</b> and <b>rh</b> also occur in terms of Greek origin.</li></ul>
+  <h3>3. Syllables and stress</h3><p>Latin word stress depends on syllable structure. When learning a new term, write its syllables, listen to the pronunciation used by your course, and practise saying the complete word.</p>
+  <div class="notice blue"><b>Study tip:</b> Create a vocabulary list with three columns: Latin spelling, syllable division and English meaning. Use your university's pronunciation convention where it differs from classical Latin.</div>
+  <h3>Quick revision</h3><p>Practise reading: <i>vertebra, musculus, articulatio, phalanx, ligamentum</i>.</p>`},
+ {id:"nouns",title:"Nouns, gender and declensions",sub:"Unit 02 · Grammar",body:`
+  <h3>1. What information does a Latin noun carry?</h3><p>A Latin noun has grammatical gender, number and case. Medical anatomical dictionaries commonly present a noun in the nominative singular followed by the genitive singular ending and gender.</p>
+  <h3>2. The five declensions</h3><table><thead><tr><th>Declension</th><th>Typical genitive singular</th><th>Example</th></tr></thead><tbody><tr><td>I</td><td>-ae</td><td><i>vertebra, ae f</i></td></tr><tr><td>II</td><td>-i</td><td><i>musculus, i m</i></td></tr><tr><td>III</td><td>-is</td><td><i>cor, cordis n</i></td></tr><tr><td>IV</td><td>-us</td><td><i>ductus, us m</i></td></tr><tr><td>V</td><td>-ei</td><td><i>facies, ei f</i></td></tr></tbody></table>
+  <h3>3. The main cases used in anatomical terms</h3><p><b>Nominative:</b> names the structure. <b>Genitive:</b> often expresses “of”. For example, <i>corpus vertebrae</i> means “body of a vertebra”.</p>
+  <div class="notice blue">The genitive ending is a key way to identify a declension. Do not identify a noun's declension from its nominative ending alone.</div>
+  <h3>Quick revision</h3><p>Identify the declension: <i>arteria, ae f</i>; <i>nervus, i m</i>; <i>pulmo, onis m</i>.</p>`},
+ {id:"adjectives",title:"Adjectives and agreement",sub:"Unit 03 · Grammar",body:`
+  <h3>1. What is agreement?</h3><p>An adjective describing a Latin noun agrees with that noun in gender, number and case. Its ending changes according to the form required by the noun.</p>
+  <h3>2. Common adjective patterns</h3><ul><li><b>Group I:</b> often shown as <i>longus, longa, longum</i>.</li><li><b>Group II:</b> often shown as <i>brevis, breve</i>.</li><li>Comparative adjectives include forms such as <i>superior, superius</i>.</li></ul>
+  <h3>3. Example of gender agreement</h3><table><thead><tr><th>Noun</th><th>Gender</th><th>Adjective form</th></tr></thead><tbody><tr><td><i>musculus</i></td><td>Masculine</td><td><i>profundus</i></td></tr><tr><td><i>arteria</i></td><td>Feminine</td><td><i>profunda</i></td></tr><tr><td><i>ligamentum</i></td><td>Neuter</td><td><i>profundum</i></td></tr></tbody></table>
+  <div class="notice blue">The adjective must agree with the noun it describes. In a phrase containing a genitive noun, do not automatically make the adjective agree with the genitive noun.</div>
+  <h3>Quick revision</h3><p>Complete: <i>arteria ____</i> (profundus). Correct form: <i>profunda</i>.</p>`},
+ {id:"terms",title:"Anatomical term construction",sub:"Unit 04 · Term building",body:`
+  <h3>1. The head noun</h3><p>The head noun identifies the main anatomical structure. Other words add information about its location, shape, size or relationship.</p>
+  <h3>2. Agreed attributes</h3><p>An adjective is an agreed attribute because it matches its noun in gender, number and case. Example: <i>musculus longus</i> — long muscle.</p>
+  <h3>3. Non-agreed attributes</h3><p>A noun in the genitive often functions as a non-agreed attribute and expresses a relationship translated with “of”. Example: <i>corpus vertebrae</i> — body of a vertebra.</p>
+  <h3>4. Combining the patterns</h3><p><i>Corpus vertebrae cervicalis</i> — body of a cervical vertebra. Here <i>corpus</i> is the head noun, <i>vertebrae</i> is genitive, and <i>cervicalis</i> agrees with the neuter noun <i>corpus</i>.</p>
+  <div class="notice blue">Translation tip: find the head noun first, then identify the genitive relationship and adjective agreement.</div>
+  <h3>Quick revision</h3><p>In <i>musculus flexor digitorum</i>, identify the head noun and the genitive plural attribute.</p>`},
+ {id:"roots",title:"Clinical roots, prefixes and suffixes",sub:"Unit 05 · Clinical language",body:`
+  <h3>1. Medical words contain meaningful elements</h3><p>Many medical terms combine Greek or Latin-derived prefixes, roots and suffixes. A combining vowel, commonly <i>o</i>, may link elements.</p>
+  <h3>2. Common roots and combining forms</h3><table><thead><tr><th>Element</th><th>Meaning</th></tr></thead><tbody><tr><td><i>cardi/o</i></td><td>Heart</td></tr><tr><td><i>arthr/o</i></td><td>Joint</td></tr><tr><td><i>hepat/o</i></td><td>Liver</td></tr><tr><td><i>nephr/o</i></td><td>Kidney</td></tr><tr><td><i>dermat/o</i></td><td>Skin</td></tr><tr><td><i>neur/o</i></td><td>Nerve</td></tr></tbody></table>
+  <h3>3. Common prefixes and suffixes</h3><p><b>peri-</b> means around; <b>hyper-</b> indicates excessive or above normal; <b>hypo-</b> indicates below or deficient. The suffix <b>-itis</b> generally indicates inflammation, while <b>-pathy</b> indicates disease or disorder.</p>
+  <h3>4. Example: pericarditis</h3><p><i>peri-</i> (around) + <i>cardi-</i> (heart) + <i>-itis</i> (inflammation). This is a linguistic breakdown, not a complete clinical definition.</p>
+  <div class="notice">Important: word-part analysis helps with vocabulary. It does not establish the cause, severity, diagnosis or treatment of a disease.</div>`},
+ {id:"pharmacy",title:"Pharmaceutical Latin",sub:"Unit 06 · Pharmacy",body:`
+  <h3>1. Dosage-form vocabulary</h3><table><thead><tr><th>Latin</th><th>English</th></tr></thead><tbody><tr><td><i>tabuletta</i></td><td>Tablet</td></tr><tr><td><i>capsula</i></td><td>Capsule</td></tr><tr><td><i>solutio</i></td><td>Solution</td></tr><tr><td><i>unguentum</i></td><td>Ointment</td></tr><tr><td><i>pulvis</i></td><td>Powder</td></tr><tr><td><i>aqua</i></td><td>Water</td></tr></tbody></table>
+  <h3>2. Traditional prescription verbs</h3><ul><li><i>Recipe</i> — take.</li><li><i>Misce</i> — mix.</li><li><i>Da</i> — give.</li><li><i>Signa</i> — label or write directions.</li></ul>
+  <div class="notice">Educational use only. These are traditional terminology examples, not instructions for preparing, prescribing or taking medication. Real prescriptions must follow current clinical, institutional and legal requirements.</div>
+  <h3>Quick revision</h3><p>Match: <i>capsula</i>, <i>solutio</i> and <i>unguentum</i> with capsule, solution and ointment.</p>`},
+ {id:"systems",title:"Body systems and anatomical regions",sub:"Unit 07 · Applied vocabulary",body:`
+  <h3>1. Musculoskeletal system</h3><p>Important terms include <i>os, ossis</i> (bone), <i>musculus</i> (muscle), <i>articulatio</i> (joint), <i>ligamentum</i> (ligament), <i>vertebra</i> (vertebra) and <i>costa</i> (rib).</p>
+  <h3>2. Cardiovascular and respiratory systems</h3><p>Examples include <i>cor, cordis</i> (heart), <i>arteria</i> (artery), <i>vena</i> (vein), <i>pulmo, pulmonis</i> (lung) and <i>trachea</i> (trachea).</p>
+  <h3>3. Digestive and urinary systems</h3><p>Examples include <i>hepar, hepatis</i> (liver), <i>intestinum</i> (intestine), <i>ren, renis</i> (kidney) and <i>vesica urinaria</i> (urinary bladder).</p>
+  <h3>4. Nervous and sensory systems</h3><p>Examples include <i>encephalon</i> (brain), <i>nervus</i> (nerve), <i>oculus</i> (eye) and <i>auris</i> (ear).</p>
+  <div class="notice blue">Use the terminology library to search each term and review its grammatical gender and genitive form.</div>`},
+ {id:"revision",title:"Translation and self-assessment",sub:"Unit 08 · Revision",body:`
+  <h3>1. A reliable translation method</h3><ol><li>Find the head noun and identify its nominative form.</li><li>Check the genitive ending and identify the declension.</li><li>Identify adjectives and match their gender, number and case.</li><li>Look for genitive nouns expressing “of”.</li><li>Translate the phrase into natural English while preserving the anatomical relationship.</li></ol>
+  <h3>2. Self-check examples</h3><ul><li><i>musculus longus</i> — long muscle.</li><li><i>corpus vertebrae</i> — body of a vertebra.</li><li><i>arteria profunda</i> — deep artery.</li></ul>
+  <h3>3. Test your knowledge</h3><p>Open the Quiz Centre to practise grammar, anatomy and clinical word elements. Review incorrect answers and return to the relevant lesson.</p>
+  <button class="btn" onclick="showView('quiz')">Start revision quiz →</button>`}
+];
+let currentLessonIndex = 0;
+function openLesson(i){currentLessonIndex=i;const u=lessonUnits[i];lastLesson=u.id;localStorage.setItem("radix_last_lesson",u.id);recordStudyAction();$("lessonReader").classList.remove("hidden");$("readerUnit").textContent=u.sub;$("readerTitle").textContent=u.title;$("readerSubtitle").textContent="Read the explanation, review the examples, then mark the lesson as studied.";$("readerBody").innerHTML=u.body;$("readerPrev").disabled=i===0;$("readerNext").disabled=i===lessonUnits.length-1;$("readerMark").textContent=studied.has(u.id)?"Studied ✓":"Mark as studied ✓";$("lessonReader").scrollIntoView({behavior:"smooth",block:"start"});}
+function closeLesson(){$("lessonReader").classList.add("hidden");}
+function moveLesson(delta){let n=currentLessonIndex+delta;if(n>=0&&n<lessonUnits.length)openLesson(n);}
+function markCurrentLesson(){let u=lessonUnits[currentLessonIndex];markLesson(u.id);$("readerMark").textContent="Studied ✓";}
+
+function markLesson(id){studied.add(id);localStorage.setItem("radix_studied",JSON.stringify([...studied]));updateProgress();updateDashboardProgress();toast("Lesson marked as studied")}
+function updateProgress(){$("lessonProgress").textContent=studied.size?`${studied.size} of 8 lesson areas marked as studied: ${[...studied].join(", ")}.`:"No lessons marked as studied yet."}
+function resetProgress(){studied.clear();localStorage.removeItem("radix_studied");updateProgress();updateDashboardProgress();toast("Local lesson progress reset")}
+updateProgress();updateDashboardProgress();
+let cardList=[...terms.filter(t=>["Anatomy","Grammar","Clinical","Pharmacy","Word parts"].includes(t.c))],cardIndex=0,flipped=false;
+function renderCard(){let t=cardList[cardIndex];$("flashLatin").textContent=t.l;$("flashMeaning").textContent=flipped?t.m+" · "+t.g:"Tap or press Space to reveal";$("cardPosition").textContent=`CARD ${cardIndex+1} / ${cardList.length}`;$("flashCard").setAttribute("aria-label",flipped?`${t.l}: ${t.m}`:`Flashcard ${cardIndex+1}. ${t.l}. Activate to reveal meaning.`)}
+function flipCard(){flipped=!flipped;renderCard();if(flipped)recordStudyAction()}function nextCard(){cardIndex=(cardIndex+1)%cardList.length;flipped=false;renderCard()}function prevCard(){cardIndex=(cardIndex-1+cardList.length)%cardList.length;flipped=false;renderCard()}function shuffleCards(){cardList.sort(()=>Math.random()-.5);cardIndex=0;flipped=false;renderCard();toast("Flashcards shuffled")}renderCard();
+document.addEventListener("keydown",e=>{if(document.activeElement.tagName==="INPUT"||document.activeElement.tagName==="TEXTAREA"||document.activeElement.tagName==="SELECT")return;if(!$("cards").classList.contains("active"))return;if(e.code==="Space"){e.preventDefault();flipCard()}if(e.key==="ArrowRight")nextCard();if(e.key==="ArrowLeft")prevCard()});
+const questionBank=[
+["What does musculus mean?",["Muscle","Bone","Heart","Vein"],0,"The uploaded anatomy texts list musculus, i m as muscle."],
+["Which case commonly expresses “of” in anatomical terms?",["Nominative","Genitive","Vocative","Accusative"],1,"The genitive commonly expresses an “of” relationship."],
+["What is the genitive singular ending of the first declension?",["-i","-is","-ae","-us"],2,"First-declension nouns commonly have -ae in the genitive singular."],
+["Which form means “heart”?",["cor, cordis n","caput, capitis n","pes, pedis m","cutis, is f"],0,"Cor, cordis n is the neuter third-declension noun for heart."],
+["What does dexter mean?",["Left","Right","Deep","Short"],1,"Dexter, tra, trum means right."],
+["Which adjective agrees with arteria?",["profundus","profunda","profundum","profundi"],1,"Arteria is feminine; the adjective form is profunda."],
+["What does -itis generally indicate in a medical term?",["Pain","Study of","Inflammation","Slow"],2,"The suffix -itis generally indicates inflammation."],
+["What does nephr- refer to?",["Liver","Kidney","Skin","Joint"],1,"Nephr- is a Greek-derived combining form referring to kidney."],
+["What does peri- mean?",["Within","Around","Below","Fast"],1,"Peri- means around."],
+["Which is a fourth-declension noun?",["musculus","ductus","arteria","cor"],1,"Ductus, us m is a fourth-declension noun."],
+["What does vena mean?",["Artery","Vein","Nerve","Bone"],1,"Vena, ae f means vein."],
+["What does -pathy mean?",["Disease or disorder","Inflammation","Surgical removal","Blood"],0,"-pathy indicates disease or disorder in many medical terms."],
+["Which plane divides the body into left and right parts?",["Coronal","Transverse","Sagittal","Oblique only"],2,"A sagittal plane divides the body into left and right portions."],
+["Which plane divides anterior and posterior parts?",["Coronal","Sagittal","Transverse","Horizontal"],0,"The coronal (frontal) plane divides anterior and posterior portions."],
+["Which plane divides superior and inferior parts?",["Sagittal","Transverse","Coronal","Median"],1,"The transverse plane divides superior and inferior portions."],
+["What does hepat- refer to?",["Lung","Liver","Heart","Nerve"],1,"Hepat- is a Greek-derived root referring to liver."],
+["Which term means “skin”?",["cutis, is f","cor, cordis n","pulmo, onis m","dens, dentis m"],0,"Cutis, is f means skin."],
+["What is the neuter form of profundus, a, um?",["profunda","profundus","profundum","profundis"],2,"The neuter nominative singular form is profundum."],
+["What does tabuletta mean?",["Capsule","Ointment","Tablet","Solution"],2,"Tabuletta, ae f means tablet."],
+["What is an important limitation of word-part analysis?",["It gives a complete diagnosis","It replaces clinical assessment","It does not reveal the full clinical picture","It identifies treatment"],2,"Word analysis helps with vocabulary but does not establish diagnosis, cause, severity or treatment."]
+];
+let quizOrder=[],quizIndex=0,quizScore=0,answered=false;
+function startQuiz(){quizOrder=[...questionBank].sort(()=>Math.random()-.5);quizIndex=0;quizScore=0;renderQuiz()}
+function renderQuiz(){let q=quizOrder[quizIndex];$("quizCount").textContent=`QUESTION ${quizIndex+1} / ${quizOrder.length}`;$("quizQuestion").textContent=q[0];$("quizScore").textContent=`Score: ${quizScore}`;$("quizFeedback").textContent="";$("nextQuestion").disabled=true;$("nextQuestion").textContent=quizIndex===quizOrder.length-1?"Finish quiz":"Next question →";answered=false;$("quizOptions").innerHTML=q[1].map((o,i)=>`<button class="option" onclick="answerQuiz(${i})">${String.fromCharCode(65+i)}. ${esc(o)}</button>`).join("")}
+function answerQuiz(i){if(answered)return;answered=true;recordStudyAction();let q=quizOrder[quizIndex],right=q[2];document.querySelectorAll(".option").forEach((b,j)=>{if(j===right)b.classList.add("correct");if(j===i&&i!==right)b.classList.add("wrong")});if(i===right){quizScore++;$("quizFeedback").textContent="Correct. "+q[3]}else $("quizFeedback").textContent="Not quite. Correct answer: "+q[1][right]+". "+q[3];$("quizScore").textContent=`Score: ${quizScore}`;$("nextQuestion").disabled=false}
+function advanceQuiz(){if(!answered)return;if(quizIndex===quizOrder.length-1){quizAttempts++;quizBest=Math.max(quizBest,quizScore);localStorage.setItem("radix_best",quizBest);localStorage.setItem("radix_attempts",quizAttempts);$("bestScore").textContent=`${quizBest}/${quizOrder.length}`;$("attemptLabel").textContent=`${quizAttempts} completed attempt(s)`;toast(`Quiz complete: ${quizScore}/${quizOrder.length}`);startQuiz();return}quizIndex++;renderQuiz()}
+startQuiz();if(quizBest){$("bestScore").textContent=quizBest+"/20";$("attemptLabel").textContent=quizAttempts+" completed attempt(s)"}
+function buildWord(){let p=$("prefixSelect").value,r=$("rootSelect").value,s=$("suffixSelect").value;let parts=[];if(p)parts.push(p+"-");parts.push(r+"-");parts.push("-"+s);$("builderParts").innerHTML=parts.map((x,i)=>`<span class="part ${i===0&&p?"prefix":i===parts.length-1?"suffix":"root"}">${esc(x)}</span>`).join("");let word=(p||"")+r+s;$("builtWord").textContent=word.charAt(0).toUpperCase()+word.slice(1);let desc=[];if(p)desc.push(({peri:"around",hyper:"excessive / above normal",hypo:"below / deficient",brady:"slow",tachy:"fast"})[p]);desc.push(({cardi:"heart",arthr:"joint",hepat:"liver",nephr:"kidney",gastr:"stomach",dermat:"skin",my:"muscle",neur:"nerve",encephal:"brain"})[r]);desc.push(({itis:"inflammation",pathy:"disease / disorder",algia:"pain",logia:"study / science"})[s]);$("builtMeaning").textContent="Linguistic elements: "+desc.join(" + ")+". This is a word-analysis aid, not a clinical definition."}
+$("prefixSelect").addEventListener("change",buildWord);$("rootSelect").addEventListener("change",buildWord);$("suffixSelect").addEventListener("change",buildWord);buildWord();
+function renderNotes(){$("notesList").innerHTML=notes.map((n,i)=>`<article class="term-card" style="margin-top:8px"><b>${esc(n.title)}</b><p>${esc(n.body)}</p><button class="btn outline small" onclick="deleteNote(${i})">Delete</button></article>`).join("")||'<p class="muted" style="font-size:11px">No notes saved yet.</p>'}
+function saveNote(){let title=$("noteTitle").value.trim()||"Untitled note",body=$("noteBody").value.trim();if(!body){toast("Write a note first.");return}notes.unshift({title,body,created:new Date().toISOString()});localStorage.setItem("radix_notes_v3",JSON.stringify(notes));$("noteTitle").value="";$("noteBody").value="";renderNotes();toast("Note saved on this device")}
+function deleteNote(i){notes.splice(i,1);localStorage.setItem("radix_notes_v3",JSON.stringify(notes));renderNotes()}
+function exportNotes(){if(!notes.length){toast("There are no notes to export.");return}let textData=notes.map(n=>n.title+"\n"+n.body+"\n").join("\n---\n\n");let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([textData],{type:"text/plain"}));a.download="radix-study-notes.txt";a.click();URL.revokeObjectURL(a.href)}
+renderNotes();
+function toggleTheme(){let t=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=t;localStorage.setItem("radix_theme",t)}
+function increaseFont(){let n=Math.min(1.25,Number(localStorage.getItem("radix_font")||1)+.05);document.body.style.fontSize=(15*n)+"px";localStorage.setItem("radix_font",n)}
+function resetFont(){document.body.style.fontSize="15px";localStorage.setItem("radix_font",1)}
+function applyPrefs(){let t=localStorage.getItem("radix_theme");if(t)document.documentElement.dataset.theme=t;let n=Number(localStorage.getItem("radix_font")||1);document.body.style.fontSize=(15*n)+"px"}
+$("themeBtn").addEventListener("click",toggleTheme);$("fontBtn").addEventListener("click",increaseFont);applyPrefs();
+
+// Radix AI uses a same-origin server endpoint. Never put an API key in this file.
+const radixAIHistory=[];
+function openRadixAI(){ $("aiOverlay").classList.add("open");document.body.style.overflow="hidden";setTimeout(()=>$("aiInput").focus(),80); }
+function closeRadixAI(){ $("aiOverlay").classList.remove("open");document.body.style.overflow=""; }
+function useAISuggestion(text){ $("aiInput").value=text;$("aiInput").focus(); }
+function appendAIMessage(role,text){
+ const node=document.createElement("div");node.className="ai-msg "+role;node.textContent=text;
+ $("aiMessages").appendChild(node);$("aiMessages").scrollTop=$("aiMessages").scrollHeight;
+}
+async function sendRadixAI(event){
+ event.preventDefault();
+ const input=$("aiInput"),send=$("aiSend"),question=input.value.trim();
+ if(!question)return;
+ appendAIMessage("user",question);input.value="";send.disabled=true;$("aiTyping").classList.add("show");
+ try{
+  const response=await fetch("/api/radix-ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:question,history:radixAIHistory.slice(-8)})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"Radix AI could not respond. Please try again.");
+  const answer=String(data.answer||"I could not create an answer. Please try again.");
+  radixAIHistory.push({role:"user",content:question},{role:"assistant",content:answer});
+  appendAIMessage("bot",answer);
+ }catch(error){
+  const message=(error&&error.message)||"Connection problem. Please try again.";
+  const friendly=/failed to fetch|networkerror|load failed/i.test(message)
+   ? "Cannot reach the Radix AI API. Open the deployed Vercel website (not the downloaded HTML or GitHub Pages), then check that /api/radix-ai is deployed. If it still fails, check the Vercel deployment logs."
+   : message;
+  appendAIMessage("error",friendly);
+ }
+ finally{$("aiTyping").classList.remove("show");send.disabled=false;input.focus();}
+}
+$("aiForm").addEventListener("submit",sendRadixAI);
+$("aiInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("aiForm").requestSubmit();}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("aiOverlay").classList.contains("open"))closeRadixAI();});
+
+</script>
+</body>
+</html>
